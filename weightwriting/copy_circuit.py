@@ -16,6 +16,7 @@ they mean. This file is the only code behind them.
     python weightwriting/copy_circuit.py dev       # tune on the development authors; freeze settings
     python weightwriting/copy_circuit.py effects   # grammar, recitation, generated text
     python weightwriting/copy_circuit.py build     # write the edited weights to checkpoints/
+                                                   # (--writing: the boost that can still sample text)
     python weightwriting/copy_circuit.py test      # one run on the locked authors: the number to quote
     python weightwriting/copy_circuit.py tables    # regenerate the README's tables from the reports
 
@@ -59,6 +60,7 @@ CHECKPOINTS = ROOT / "checkpoints"
 REPORTS = ROOT / "reports"
 LOCK = Path(__file__).resolve().parent / "test.lock.json"
 WRITTEN = CHECKPOINTS / "latin-vii-copy.safetensors"
+WRITTEN_FOR_WRITING = CHECKPOINTS / "latin-vii-copy-writing.safetensors"
 
 SEED = 20261103
 CONTEXT, STRIDE = 512, 256       # score only the second half of each window, so
@@ -1361,6 +1363,15 @@ def cmd_build(args) -> int:
 
     lab = Lab()
     frozen = read_report("dev")["frozen"]
+    if args.writing:
+        # The boost that can still write. No report: `effects` and `test` measure it.
+        params = writing_parallel(lab, frozen)
+        mx.save_safetensors(str(WRITTEN_FOR_WRITING), {k: mx.array(v) for k, v in params.items()})
+        check = GPT(LATIN_VII.vocab, LATIN_VII.new_dim, LATIN_VII.layers, LATIN_VII.new_heads, CONTEXT)
+        check.load_weights(str(WRITTEN_FOR_WRITING))
+        print(f"wrote {WRITTEN_FOR_WRITING.relative_to(ROOT)}, sha256 {sha256_file(WRITTEN_FOR_WRITING)}")
+        verify_original()
+        return 0
     params = frozen_parallel(lab, frozen)
     mx.save_safetensors(str(WRITTEN), {k: mx.array(v) for k, v in params.items()})
 
@@ -1606,6 +1617,17 @@ def cmd_effects(args) -> int:
 # test: the run that gets quoted
 # ---------------------------------------------------------------------------
 
+def agrees(a, b, tolerance: float = 1e-4) -> bool:
+    """Equal, allowing for the last digits of floats to move between MLX versions."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(agrees(a[k], b[k], tolerance) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(agrees(x, y, tolerance) for x, y in zip(a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return math.isclose(a, b, rel_tol=tolerance, abs_tol=tolerance)
+    return a == b
+
+
 def cmd_test(args) -> int:
     lab = Lab()
     started = time.time()
@@ -1683,9 +1705,16 @@ def cmd_test(args) -> int:
     path = REPORTS / "weightwriting-test.json"
     if path.exists():
         before = json.loads(path.read_text(encoding="utf-8"))
-        same = {k: before.get(k) for k in payload} == json.loads(json.dumps(payload))
-        print(f"\nrerun of a recorded test: results {'identical' if same else 'DIFFER'}; report left as it was")
-        return 0 if same else 1
+        now = json.loads(json.dumps(payload))
+        recorded = {k: before.get(k) for k in payload}
+        if recorded == now:
+            verdict_text, code = "identical", 0
+        elif agrees(recorded, now):
+            verdict_text, code = "the same to within 1 part in 10,000", 0
+        else:
+            verdict_text, code = "DIFFERENT", 1
+        print(f"\nrerun of a recorded test: results {verdict_text}; report left as it was")
+        return code
     write_report("test", payload)
     return 0
 
@@ -1854,6 +1883,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=("lock", "survey", "dev", "effects", "build", "test", "tables"))
+    ap.add_argument("--writing", action="store_true",
+                    help="with build: write the boost that can still sample text, not the best-scoring one")
     args = ap.parse_args()
     return {"lock": cmd_lock, "survey": cmd_survey, "dev": cmd_dev, "effects": cmd_effects,
             "build": cmd_build, "test": cmd_test, "tables": cmd_tables}[args.command](args)

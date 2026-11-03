@@ -1,21 +1,42 @@
 # weightwriting — can a copy ability be written into LATIN-VII by hand?
 
-LATIN-VII cannot copy. Show it a random string three times and it barely
-improves, while the larger models in this project learn the string almost at
-once. This directory writes that ability into the weights directly, with no
-training, and measures what it buys against the same idea written as ordinary
-code.
+**Yes. It works, but the same idea written as ordinary code works better.** On six authors
+the design never saw, a circuit written into the weights with no training lowers perplexity
+by 5.0%, and a few dozen lines of code doing the same job lower it by 8.8%. Perplexity is roughly
+how many tokens the model is torn between at each step, so lower is better. Temperature alone,
+which softens overconfidence and adds no ability, gives 1.7%.
+
+<!-- table:test-results -->
+| version | perplexity ↓ | change from unedited ↓ | 95% interval |
+| --- | ---: | ---: | ---: |
+| Unedited | 73.10 | – | – |
+| Temperature alone | 71.84 | -1.7% | -1.9% to -1.6% |
+| First circuit + temperature | 70.96 | -2.9% | -3.2% to -2.6% |
+| Parallel circuit, boost 1 + temperature | 70.40 | -3.7% | -4.0% to -3.4% |
+| Parallel circuit, boost 3 + temperature | 69.46 | -5.0% | -5.7% to -4.3% |
+| Rule in code + temperature | 66.69 | -8.8% | -9.6% to -7.9% |
+<!-- /table:test-results -->
+
+Scored over 354,048 tokens, with settings frozen and committed before the first score; reruns
+only confirm the number. Intervals describe these authors' text, not what a further author would
+do. In every table in this file, ↑ means higher is better and ↓ means lower is better.
+
+**Use it to score text, not to write it.** Copying feeds itself when a model samples: at boost
+3 a word doubles 27% of the time, against 0.08% in real Latin. The rule does the same, but it
+can be switched off when sampling. A weights file cannot, so boost 1 exists: −3.7%, with
+a word doubling 0.88% of the time.
+
+**Recommendation.** Where code can run, use the rule when scoring and leave it off when
+sampling. Keep a written model for when a single self-contained weights file is what matters,
+and accept that it costs more than the rule (file 29 MB → 52 MB) and gains less. Nothing here
+has been wired into `src/`, and no published artifact has changed.
 
 The idea comes from
 [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/),
-whose lesson is that "editing weights could remove an obstacle that hid an
-ability, but it could not add an ability the model lacked". That held here:
-scaling LATIN-VII's existing heads did nothing, because no copy head exists to
-scale. New heads had to be added.
-
-**Results are pending.** This protocol was committed before any model scored the
-test authors, so that the git history shows it was not written to fit them. In
-every table, ↑ means higher is better and ↓ means lower is better.
+which finds that "editing weights could remove an obstacle that hid an ability, but it could not
+add an ability the model lacked". That held for edits in place: scaling LATIN-VII's existing heads
+did nothing, because no copy head exists to scale. What got round it was adding new heads and
+dimensions, which the article's in-place edits did not do.
 
 ```bash
 source .venv/bin/activate
@@ -27,6 +48,7 @@ python weightwriting/copy_circuit.py dev       # tune on the development authors
 python weightwriting/copy_circuit.py effects   # grammar, recitation, generated text
 python weightwriting/copy_circuit.py build     # write checkpoints/latin-vii-copy.safetensors
 python weightwriting/copy_circuit.py test      # one run on the locked authors: the number to quote
+python weightwriting/copy_circuit.py tables    # regenerate this file's tables from the reports
 pytest tests/test_weightwriting.py             # the arithmetic, on a tiny untrained model
 ```
 
@@ -36,6 +58,74 @@ pytest tests/test_weightwriting.py             # the arithmetic, on a tiny untra
 | `test.lock.json` | The six test authors, each text's hash, and why every other candidate was refused. |
 | `requirements.txt` | numpy, which only this directory needs. |
 | `../reports/weightwriting-*.json` | What each command measured. Generated; every number below comes from these. |
+
+## On the test authors
+
+<!-- table:test-authors -->
+| author | unedited ↓ | temperature ↓ | first circuit ↓ | parallel, boost 1 ↓ | parallel, boost 3 ↓ | rule ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tertullian (Christian apologetic) | 138.8 | 131.5 | 130.7 | 130.1 | 130.0 | 120.8 |
+| Varro (farming) | 91.1 | 89.8 | 88.9 | 88.1 | 87.2 | 83.2 |
+| Pomponius Mela (geography) | 86.6 | 84.5 | 84.4 | 83.7 | 84.8 | 81.1 |
+| *Rhetorica ad Herennium* (rhetoric) | 76.8 | 75.8 | 74.1 | 73.7 | 71.9 | 67.7 |
+| Frontinus (stratagems, aqueducts) | 68.7 | 67.8 | 66.1 | 65.4 | 62.9 | 60.9 |
+| Manilius (astrological verse) | 37.4 | 37.3 | 37.3 | 37.0 | 37.0 | 36.9 |
+<!-- /table:test-authors -->
+
+What was stated before the run, and what happened. All differences below are in perplexity, on
+the same windows.
+
+| stated test | result | held? |
+|---|---|---|
+| Parallel circuit, boost 3, beats temperature: interval below zero, at least 4 of 6 authors | −3.3% (−3.9% to −2.8%), better on 5 of 6 | yes |
+| Parallel circuit, boost 1, beats temperature on the same terms | −2.0% (−2.2% to −1.8%), better on 6 of 6 | yes |
+| Parallel circuit, boost 3, beats the first circuit: interval below zero | −2.1% (−2.5% to −1.7%) | yes |
+| Parallel circuit, boost 3, is level with the rule: interval within ±0.5% | rule ahead by 4.2% (3.9% to 4.5%) | no |
+
+So the rule stays more than 0.5% ahead, and the recommendation stated in advance applies.
+
+The test agrees closely with the development authors (5.3% and 9.0% for the same two versions),
+so there is no sign the design overfitted them. No single author carries the gain: removing any
+one leaves the parallel circuit between −4.0% and −5.9%, and the rule between −8.0% and −10.4%.
+Manilius, the one verse author, barely moves under any version. At boost 3 Pomponius Mela does
+slightly worse than temperature alone.
+
+### What this does not show
+
+- **It needs context to work.** Every score here has at least 256 tokens behind it. A short
+  passage has little to copy, which is probably why the grammar checks below barely move.
+- **Thirteen authors in all.** Intervals resample windows within them and say nothing about the
+  spread across authors in general.
+- **The rule has only been measured on perplexity, the grammar checks and generated text.** Its
+  effect on the other demos and on OCR repair has not been measured, and those are where it would
+  be used.
+- **No fix for repetition was tried.** Boost 1 only turns the problem down.
+- **The 36-number limit on the circuit is my reading, not a measurement** (see *On the development
+  authors*).
+
+## If you want to use any of this
+
+- **The rule** needs a few dozen lines where the demos read the model's scores (`rule_tables` and
+  `RuleModel` in `copy_circuit.py`). The frozen setting is temperature 1.2, copy bonus 2, seen bonus
+  0.75, with the copy bonus shared across matches. This is not done: changing how the scoring tools
+  behave is a decision for its own commit.
+- **Temperature 1.1** is a one-number gain of 1.7% for scoring, with nothing else changed.
+- **The written model** is `checkpoints/latin-vii-copy.safetensors`, built by `build` at boost 3.
+  `build --writing` writes the boost 1 version beside it, as `latin-vii-copy-writing.safetensors`.
+  Both load through the unmodified `GPT` class as `GPT(4000, 396, 6, 11, 512)`. Neither is a published
+  artifact. Publishing one would need its own name and model card, because "trained from random
+  initialization" stops being true of it. No licence changes, since the circuit uses nothing from LATIN-LII or any
+  other NonCommercial source. Grafting from LATIN-LII would carry its NonCommercial term into the
+  weights, which is why this was written from scratch.
+
+### Reproducibility
+
+Every command checks that `checkpoints/latin-vii.safetensors` is the checkpoint these results
+describe (`45aa40fb…`). On MLX 0.32.0, the version the reports record, a rebuild is byte-identical
+and a rerun of `test` gives identical numbers. On MLX 0.32.4, in a fresh environment built only from
+the requirements files, the edited weights differ in their last digits and the scores agree to
+about 1 part in 100,000, so `test` still reports them the same. The whole sequence takes about 50
+minutes on an M2, most of it in `dev` and `effects`.
 
 ## The question, and what counts as an answer
 
@@ -127,7 +217,7 @@ Rerunning `test` compares against the recorded report and leaves it alone, so a
 rerun can confirm the number but cannot replace it. The authors' text is checked
 against the lock, and a mismatch stops the run.
 
-The results will state, whatever they turn out to be, whether each of these held.
+Up to here this section is as committed in `3ad79db`, before any model scored the test authors.
 
 ## How the parallel circuit works
 
@@ -159,7 +249,7 @@ make it work, and the first design had none of them:
   read with opposite signs, so the scores only ever see what a head wrote to OUTPUT.
 - **Soft attention instead of silence machinery.** When nothing matches, soft attention
   spreads across the window and its output averages towards nothing. The first design
-  needed a second head to cancel a fallback, and that cancelling signal leaked.
+  needed a second head to cancel a fallback, which added noise of its own.
 
 Widening needs one correction. LayerNorm divides by a standard deviation across all
 dimensions, and zero padding shrinks that, so its weights on the old dimensions are
@@ -184,8 +274,9 @@ three times. The order is random, so the only way to improve on later passes is 
 The LATIN-VII rows are shown without temperature. The first pass has nothing to copy, so
 a circuit should leave it alone, and both do. LATIN-VII's best head puts 0.012 of its
 attention on the token to copy, about what spreading attention evenly would give. The
-written head reaches 0.41, inside the 0.22-0.55 the article reports for copying heads. That
-is still far short of the larger trained models.
+written head reaches 0.41, inside the 0.22-0.55 the article reports for copying heads, though
+the article measures on a string repeated twice rather than three times. Even so, the circuit
+copies far less well than the larger trained models.
 
 **Training had little reason to build one.** The best copy bonus is worth 0.0037 nats
 per token on training text and 0.0294 on unseen authors, about eight times more. The
@@ -258,15 +349,16 @@ itself was changed while watching these authors. That is what the test set is fo
 | Juvenal (verse) | 50.7 | 49.9 | 51.0 | 50.8 | 51.3 |
 <!-- /table:dev-authors -->
 
-The gain is concentrated in repetitive technical prose. Verse gains little or loses.
+The gain is largest in repetitive technical prose. Most verse gains little or loses, with Catullus
+the exception.
 
 **What held the first circuit back was not what I first thought.** I expected its
 failure to stay silent to be the main loss. Forcing it perfectly silent wherever nothing
-matches moves it only from 67.52 to 67.36. Rebuilding it so it never touches the old
-dimensions moved far more.
+matches moves it only from 67.52 to 67.36 on half the windows. Rebuilding it so it never touches
+the old dimensions moved far more: 67.91 to 66.17 on all of them.
 
-**The rule's lead comes from a second idea.** A copy bonus alone reaches 66.81, about the
-same as the parallel circuit. Adding a bonus for any token seen in the window, and sharing
+**The rule's lead comes from a second idea.** A copy bonus alone reaches 66.81, slightly behind
+the parallel circuit. Adding a bonus for any token seen in the window, and sharing
 the copy bonus out across earlier matches, takes it to 63.57. So what LATIN-VII misses most
 is not only exact repetition but that a passage keeps using its own vocabulary. My reading,
 not a measurement, is that the weights cannot follow it there: 36 numbers can point at one
@@ -337,6 +429,6 @@ own. Above that it climbs fast. That is why boost 1 is a separate version in the
 A rule in code avoids the problem entirely, because it can simply be switched off when sampling.
 A weights file cannot switch anything off.
 
-Invented words do not separate the versions: their intervals overlap throughout. The rise from
-6.4% to 7.9% I reported for the first circuit from a smaller run does not hold up. With five
-times the samples and the same heat, it is no real change.
+Invented words do not separate the versions: their intervals overlap throughout. An earlier,
+smaller run suggested the first circuit raised them from 6.4% to 7.9%. With five times the samples
+and the same heat, that is no real change.

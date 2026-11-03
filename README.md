@@ -27,6 +27,7 @@ Planning documents:
 | [`docs/capabilities.html`](docs/capabilities.html) | What the model can and cannot do, measured |
 | [`demos/`](demos/README.md) | Five instruments built on the model — grammar, word order, damage, gaps, era — each paired with a held-out measurement |
 | [`ocr/`](ocr/README.md) | An evaluation protocol for OCR repair — locked benchmark, outcome table, baselines — written before the repairer it will judge |
+| [`weightwriting/`](weightwriting/README.md) | A copy ability written into LATIN-VII by hand, with no training, measured on a locked test set against the same idea written as code |
 | [`site/`](site/README.md) | The public website, deployable to Vercel; its figures are generated from the manifest and reports |
 
 ## Quickstart

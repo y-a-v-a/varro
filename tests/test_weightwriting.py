@@ -401,6 +401,14 @@ def test_the_test_run_used_exactly_the_settings_frozen_on_dev():
     assert json.loads(test.read_text())["frozen"] == json.loads(dev.read_text())["frozen"]
 
 
+def test_a_rerun_tolerates_the_last_digits_of_a_float_and_nothing_else():
+    recorded = {"perplexity": 69.46, "authors": ["a", "b"], "verdict": {"better": True}}
+    assert cc.agrees(recorded, {"perplexity": 69.46001, "authors": ["a", "b"], "verdict": {"better": True}})
+    assert not cc.agrees(recorded, {"perplexity": 69.6, "authors": ["a", "b"], "verdict": {"better": True}})
+    assert not cc.agrees(recorded, {"perplexity": 69.46, "authors": ["a", "c"], "verdict": {"better": True}})
+    assert not cc.agrees(recorded, {"perplexity": 69.46, "authors": ["a", "b"], "verdict": {"better": False}})
+
+
 # ---------------------------------------------------------------------------
 # The README's numbers come from the reports
 # ---------------------------------------------------------------------------

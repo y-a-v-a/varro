@@ -1,10 +1,28 @@
 # Current state — pick-up notes
 
-Written 2026-08-17 as a handoff into a fresh session; updated 2026-09-06.
+Written 2026-08-17 as a handoff into a fresh session; updated 2026-11-03.
 `README.md` explains how things work; this file says where they stand, what is
 stale, and what to do next.
 
 ---
+
+## Update 2026-11-03 — a copy ability written into LATIN-VII by hand
+
+On branch `weights/latin-vii-writing`; the account is `weightwriting/README.md`. Nothing here
+changes a corpus, a tokenizer or a published checkpoint, and `src/` is untouched.
+
+**The result.** LATIN-VII cannot copy, so `weightwriting/copy_circuit.py` writes the ability into
+new dimensions with no training. On six authors locked before they were scored (perplexity, lower
+is better): unedited 73.10, temperature alone 71.84, written circuit 69.46, the same idea as a rule
+in code 66.69. The rule wins, and the written circuit makes sampled text collapse into repetition
+at its best scoring setting. Wiring the rule into the scoring tools is **not done**.
+
+**An open bug this found, not fixed.** `classical.validation` holds Caesar's *De Bello Civili* 1,
+which is also in training under "Julius Caesar". 31% of its 16-token runs are verbatim in training,
+against at most 0.10% for every other held-out author. It flatters LATIN-VII's published 70.1 by
+about 2% (68.41 with it, 69.87 without), and the model card's "no author in the validation set
+appears anywhere in training" is false for this record. Fixing it needs a corpus rebuild, which
+moves every classical baseline, so it is a decision of its own.
 
 ## Update 2026-09-06 (later) — the tokenizer's two ends now agree
 
