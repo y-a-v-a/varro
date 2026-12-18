@@ -3,14 +3,14 @@
 # requirements.txt` and a dependency that only exists in the author's venv is a
 # reproducibility hole in a project whose whole claim is reproducibility.
 #
-# Versions are floors, not pins, matching how the manifest treats a floating
+# Versions are floors, not pins (bar one cap, explained beside it), matching how the manifest treats a floating
 # source: the resolved version is recorded rather than frozen. What is written
 # beside each is the version the results in CURRENT_STATE.md were produced
 # through.
 
 # The corpus half — fetch, extract, enrich, normalize, dedupe, build.
 PyYAML>=6.0                 # 6.0.3
-tokenizers>=0.20            # 0.23.1
+tokenizers>=0.20,<1         # 0.23.1; 1.0.0 dropped tokenizers.trainers
 
 # The training half — train, sample, sft, score, evaluate, bundle.
 #

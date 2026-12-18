@@ -49,9 +49,6 @@ re-measure the baselines.
 4. **Some Wikisource link residue remains** (`w:it:Clemente IU`). 54 matches, the ones inspected
    all in an Italian user page that is arguably not a Latin text at all. *Not fixed.*
 5. **`train.py` saves the latest checkpoint, not the best.**
-6. **A fresh install cannot train a tokenizer.** `requirements.txt` asks for `tokenizers>=0.20`, which
-   now installs 1.0.0, and that version has no `tokenizers.trainers`. Three tests fail there
-   (2026-12-18). The existing `.venv` has 0.23.1 and works. *Not fixed; capping it at `<1` would.*
 
 ## Next steps
 
