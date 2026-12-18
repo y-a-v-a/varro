@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Normalise orthography so the corpus reads as one language, not three.
 
-feasibility.md §4.1 argues this matters more than tokenizer vocabulary size, and
-the measurements bear that out. The sources do not merely differ in spelling;
+This matters more than tokenizer vocabulary size, and the measurements bear that
+out (see "Normalization" in README.md). The sources do not merely differ in spelling;
 they use *opposing conventions*:
 
     v as a share of (u+v)      Perseus 12.9%   DigilibLT 11.5%   CSEL 0.60%

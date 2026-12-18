@@ -4,8 +4,8 @@
 # upstream changes.
 #
 # Deliberately overtrained. ~9.6M classical tokens supports 2-4M parameters at
-# the comfortable epoch count; this is 3.53M at 8.6 epochs, which feasibility.md
-# calls an explicitly overtrained pipeline proof rather than a well-sized model.
+# the comfortable epoch count; this is 3.53M at 8.6 epochs, which
+# makes it an explicitly overtrained pipeline proof rather than a well-sized model.
 # Its value is the memorisation measurement, not the perplexity.
 
 name: latin-0

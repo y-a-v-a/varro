@@ -83,7 +83,7 @@ defaults:
 #
 #   Do not re-add this phase for a model this size. A genuine narrowing phase
 #   would need classical text HELD OUT of phase one — otherwise it is
-#   re-reading, not transfer, which is the confound feasibility.md suspected
+#   re-reading, not transfer, which is the confound CURRENT_STATE.md describes
 #   and this measures.
 
 phases:

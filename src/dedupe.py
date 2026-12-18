@@ -5,7 +5,7 @@ The sources overlap heavily: Tertullian's Adversus Marcionem is in both Perseus
 and CSEL, Boethius' Consolatio in three places. Concatenating them would train
 on the same text repeatedly under a *different* orthography each time, which is
 worse than plain repetition — it teaches edition-house style as if it were
-Latin. It also corrupts the one dial the ladder in feasibility.md depends on:
+Latin. It also corrupts the one dial the sizing table in README.md depends on:
 deliberate epoch count.
 
 Detection is content-based, not title-based. Titles vary across projects

@@ -12,7 +12,7 @@ WHY A SCRIPT RATHER THAN THE GUI
     the command line would be the one step in the pipeline nobody could re-derive.
     MLX directly keeps that property and lets evaluate.py plug straight in.
 
-SIZING (feasibility.md §2)
+SIZING (README.md "Sizing")
     The classical corpus is 9.5M tokens at a 4k vocabulary. Repeated-data returns
     decay past ~4 epochs and are near zero past ~16, so the well-trained range is
     roughly 2-4M parameters. Latin-0 defaults to ~3.5M: d_model 192, 6 layers.
@@ -554,7 +554,7 @@ def main() -> int:
           f"(Chinchilla-optimal is ~20)", flush=True)
     if epochs > 16:
         print("  WARNING: past ~16 epochs repeated data buys almost nothing "
-              "(feasibility.md §2)")
+              "(see 'Sizing' in README.md)")
     if args.dry_run:
         print("\n--dry-run: nothing trained")
         return 0

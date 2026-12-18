@@ -23,7 +23,7 @@
 #     Depends on a non-commercial research framing — and in the EU, on the
 #     TDM exceptions in Directive 2019/790 Art. 3/4, which permit mining for
 #     scientific research on lawfully accessed works but do NOT permit
-#     redistributing the corpus. See feasibility.md §3.
+#     redistributing the corpus. See README.md "Two tracks".
 #
 # tier — a licence class. Track membership is derived from it, never set by hand.
 #   green    free licence or public domain      -> Track A and Track B
@@ -185,7 +185,7 @@ sources:
     est_words: 2000000
     notes: >
       Latin and Latin-Greek inscriptions of the Roman Empire. Bilingual entries
-      need the Greek stripped or tagged (see feasibility.md §4.3).
+      need the Greek stripped or tagged (see README.md "Extraction").
       Heavy abbreviation and editorial restoration brackets — decide a policy for
       expanded vs. unexpanded forms before ingestion.
 

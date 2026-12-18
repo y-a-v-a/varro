@@ -35,7 +35,7 @@
 version: 1
 
 # Period boundaries, by floruit. CLASSICAL ends at AD 200 to match the PHI
-# scope used throughout plan.md and feasibility.md.
+# scope used throughout plan.md and README.md.
 periods:
   CLASSICAL: {max: 200}
   LATE:      {min: 201, max: 600}

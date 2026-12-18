@@ -1669,7 +1669,7 @@ def _epidoc_record(source_id, entry, lock, province, part, lines, stats):
 
 # Plain text: the Latin Library and Project Gutenberg.
 #
-# feasibility.md §4.4 calls plain text the harder case, and it is right. A TEI
+# README.md "Extraction" calls plain text the harder case, and it is right. A TEI
 # source hands you its apparatus in named elements; here the same material —
 # running heads, section numbers, navigation, site furniture — is inline and
 # has to be recognised by shape. Everything below is a rule about a specific

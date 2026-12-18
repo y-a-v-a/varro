@@ -413,7 +413,7 @@ def test_province_falls_back_rather_than_failing(tmp_path):
 
 # --- plain text -------------------------------------------------------------
 #
-# feasibility.md §4.4 calls plain text the harder case: a TEI source names its
+# README.md "Extraction" calls plain text the harder case: a TEI source names its
 # apparatus, here the same material is inline and must be recognised by shape.
 # Each of these pins one observed pattern, not a general heuristic — a general
 # heuristic on undifferentiated text deletes Latin.

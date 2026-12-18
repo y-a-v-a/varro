@@ -41,7 +41,7 @@ phases:
   # already known is far cheaper than learning the language. Optimizer state
   # is deliberately NOT carried over; a phase change wants a fresh schedule.
   #
-  # NOTE the confound feasibility.md records: classical.train is a SUBSET of
+  # NOTE the confound CURRENT_STATE.md records: classical.train is a SUBSET of
   # corpus.train, so phase 1 already contained every token of phase 2. This
   # is "read everything including Rome, then read Rome again", not transfer.
   - name: latin-xxv

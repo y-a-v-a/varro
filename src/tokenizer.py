@@ -2,7 +2,7 @@
 """Train and compare Latin BPE tokenizers.
 
 Two jobs. The first is to settle the last estimate in the project: every
-parameter figure in feasibility.md §2 rests on an assumed ~1.8 tokens per word,
+parameter figure the project first planned with rested on an assumed ~1.8 tokens per word,
 which nothing has measured. The second is the experiment plan.md asks for —
 whether a small vocabulary makes the tokenizer learn Latin's recurring stems and
 endings rather than memorising whole inflected forms.
@@ -411,7 +411,7 @@ def main() -> int:
         c = row["embedding_cost"]
         print(f"  {row['vocab']:>7,}  {c['embed']/1e6:>8.2f}M  {c['body']/1e6:>8.2f}M  "
               f"{c['total']/1e6:>8.2f}M  {c['embed_share']:>6.0%}")
-    print("  The corpus supports 2-5M parameters (feasibility.md §2). Above ~8k")
+    print("  The corpus supports 2-5M parameters (see 'Sizing' in README.md). Above ~8k")
     print("  the embedding table starts to outweigh the model it serves.")
 
     if args.report:

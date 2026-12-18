@@ -58,7 +58,7 @@ those are a different register: formulaic, abbreviated, epigraphic.
 
 Measured at a 4k vocabulary: **9.6M tokens** of classical Latin, against
 **153.0M tokens** for the full corpus. These numbers drive the parameter ladder below;
-see `feasibility.md` §2 for the epoch arithmetic.
+see `README.md` ("Sizing") for the epoch arithmetic.
 
 **Historical Latin**
 
@@ -95,7 +95,7 @@ Rather than immediately attempting a large Latin model, begin with a sequence of
 experiments. Parameter counts are set by the data available, not by ambition: at ~8.3M tokens of
 strict classical Latin, and with repeated-data returns decaying sharply past ~4 epochs, the
 classical corpus alone supports a well-trained model of only two or three million parameters. Full
-arithmetic in `feasibility.md` §2.
+arithmetic in `README.md` ("Sizing").
 
 **Latin-0 — ~2–5M parameters**
 
@@ -186,7 +186,7 @@ suitable for these early comparisons.
 
 Note that **orthographic normalization matters more than vocabulary size** — u/v, i/j, macrons,
 ae/æ and editorial punctuation vary wildly across editions, and an unnormalized corpus wastes
-vocabulary learning that *uir* and *vir* are the same word. See `feasibility.md` §4.1.
+vocabulary learning that *uir* and *vir* are the same word. See `README.md` ("Normalization").
 
 ## Corpus work
 
@@ -205,7 +205,7 @@ private comparison runs, but nothing that ships depends on them.
 
 Preprocessing requirements — orthographic normalization, deduplication, embedded-Greek policy,
 apparatus stripping, and filtering out English translations bundled inside "Latin" sources — are
-detailed in `feasibility.md` §4. This is where the project will actually spend its time.
+detailed in `README.md` ("How the corpus is made"). This is where the project will actually spend its time.
 
 Ideally the resulting dataset becomes a project in itself:
 
@@ -293,7 +293,7 @@ First establish the smallest interesting result.
 The initial project can therefore be remarkably simple:
 
 1. Assemble a clean Classical Latin corpus from the Tier A sources in `sources.md`.
-2. Normalize orthography, deduplicate, strip apparatus and filter non-Latin (`feasibility.md` §4).
+2. Normalize orthography, deduplicate, strip apparatus and filter non-Latin (see "How the corpus is made" in `README.md`).
 3. Measure the actual token count — every estimate here depends on it.
 4. Import the corpus into Language Model Builder.
 5. Create a Latin-specific tokenizer.

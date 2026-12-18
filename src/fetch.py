@@ -8,7 +8,7 @@ Two invariants it exists to protect:
 
   1. data/raw/ is immutable. Nothing here edits a fetched file, and neither
      should you. Every correction belongs downstream, in code.
-  2. Track discipline (see feasibility.md §3). Track A draws only on
+  2. Track discipline (see README.md "Two tracks"). Track A draws only on
      free-licence sources and is what gets published; Track B adds
      non-commercial sources and is never redistributed. Track membership is
      derived from the licence tier, so the manifest cannot assert it directly.
@@ -580,7 +580,7 @@ def main() -> int:
         if "amber" in tiers and args.track == "A":
             print("\nTrack A is the redistributable build. Non-commercial sources belong\n"
                   "to Track B: re-run with --track B for a research build, which is NOT\n"
-                  "redistributable. See feasibility.md §3.", file=sys.stderr)
+                  "redistributable. See 'Two tracks' in README.md.", file=sys.stderr)
         return 1
 
     if args.track == "eval":

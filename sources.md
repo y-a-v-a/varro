@@ -25,7 +25,7 @@
 > are CLASSICAL**. The ~10M classical figure below is an upper bound on what
 > survives, not on what is reachable from literary repositories — and the corpus
 > growing 4.6× barely moved it, because the new material is late antique and
-> medieval. See `feasibility.md` §2.
+> medieval. See `README.md` ("Sizing").
 
 Goal: assemble as close as possible to the complete surviving corpus of **Classical Latin**
 (conventionally: earliest inscriptions ~600 BC through ~AD 200, i.e. the PHI scope), restricted to
