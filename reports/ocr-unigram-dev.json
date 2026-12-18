@@ -1,0 +1,870 @@
+{
+  "against": null,
+  "benchmark": {
+    "channel": "7b17d89bbda177f6",
+    "limit": null,
+    "passages": 240,
+    "sha256": "49c6f86cf5d44c49",
+    "split": "dev",
+    "tier": 1
+  },
+  "by_class": {
+    "digit": {
+      "damaged": 128,
+      "recall": 0.6328125
+    },
+    "drop": {
+      "damaged": 376,
+      "recall": 0.3404255319148936
+    },
+    "letter": {
+      "damaged": 857,
+      "recall": 0.5507584597432905
+    },
+    "merge": {
+      "damaged": 515,
+      "recall": 0.1145631067961165
+    },
+    "random": {
+      "damaged": 271,
+      "recall": 0.25830258302583026
+    },
+    "shape": {
+      "damaged": 213,
+      "recall": 0.6291079812206573
+    },
+    "speck": {
+      "damaged": 168,
+      "recall": 0.4523809523809524
+    },
+    "split": {
+      "damaged": 268,
+      "recall": 0.4552238805970149
+    }
+  },
+  "by_level": {
+    "0.0": {
+      "cer_after": 0.000401977730433734,
+      "cer_before": 0.0,
+      "cer_reduction": null,
+      "harm_per_1000": 1.9444444444444444,
+      "harm_per_1000_inlex": 0.0,
+      "harm_per_1000_oov": 58.333333333333336,
+      "interval95": {
+        "cer_reduction": null,
+        "harm_per_1000": [
+          0.2777777777777778,
+          4.166666666666667
+        ]
+      },
+      "passages": 60,
+      "precision": 0.0,
+      "recall": null,
+      "recall_nonword": null,
+      "recall_real_word": null,
+      "silent_per_1000_after": 1.9444444444444444,
+      "silent_per_1000_before": 0.0,
+      "word_error_after": 0.0019444444444444444,
+      "word_error_before": 0.0
+    },
+    "0.01": {
+      "cer_after": 0.004625455685782604,
+      "cer_before": 0.009760495472541257,
+      "cer_reduction": 0.5261044176706827,
+      "harm_per_1000": 1.4889815366289458,
+      "harm_per_1000_inlex": 0.0,
+      "harm_per_1000_oov": 37.03703703703704,
+      "interval95": {
+        "cer_reduction": [
+          0.43859649122807015,
+          0.6138211382113821
+        ],
+        "harm_per_1000": [
+          0.297000297000297,
+          3.257328990228013
+        ]
+      },
+      "passages": 60,
+      "precision": 0.9285714285714286,
+      "recall": 0.5371900826446281,
+      "recall_nonword": 0.5789473684210527,
+      "recall_real_word": 0.38461538461538464,
+      "silent_per_1000_after": 11.11111111111111,
+      "silent_per_1000_before": 14.444444444444445,
+      "word_error_after": 0.0325,
+      "word_error_before": 0.06722222222222222
+    },
+    "0.03": {
+      "cer_after": 0.015395019492401942,
+      "cer_before": 0.02987508950592728,
+      "cer_reduction": 0.48468708388814913,
+      "harm_per_1000": 1.3759889920880632,
+      "harm_per_1000_inlex": 0.3570153516601214,
+      "harm_per_1000_oov": 28.30188679245283,
+      "interval95": {
+        "cer_reduction": [
+          0.4345088161209068,
+          0.5371900826446281
+        ],
+        "harm_per_1000": [
+          0.0,
+          4.077471967380224
+        ]
+      },
+      "passages": 60,
+      "precision": 0.9326145552560647,
+      "recall": 0.49927849927849927,
+      "recall_nonword": 0.5457943925233645,
+      "recall_real_word": 0.34177215189873417,
+      "silent_per_1000_after": 34.166666666666664,
+      "silent_per_1000_before": 43.888888888888886,
+      "word_error_after": 0.0975,
+      "word_error_before": 0.1925
+    },
+    "0.08": {
+      "cer_after": 0.04571799132655129,
+      "cer_before": 0.07489968791796701,
+      "cer_reduction": 0.38961038961038963,
+      "harm_per_1000": 0.4633920296570899,
+      "harm_per_1000_inlex": 0.0,
+      "harm_per_1000_oov": 15.873015873015873,
+      "interval95": {
+        "cer_reduction": [
+          0.3597911227154047,
+          0.42148309705561615
+        ],
+        "harm_per_1000": [
+          0.0,
+          1.4077897700610043
+        ]
+      },
+      "passages": 60,
+      "precision": 0.9147398843930635,
+      "recall": 0.4389736477115118,
+      "recall_nonword": 0.4596330275229358,
+      "recall_real_word": 0.375,
+      "silent_per_1000_after": 73.33333333333333,
+      "silent_per_1000_before": 97.77777777777777,
+      "word_error_after": 0.225,
+      "word_error_before": 0.40055555555555555
+    }
+  },
+  "code": {
+    "commit": "7d1baf8",
+    "dirty": true
+  },
+  "corpus": {
+    "group_by": "author",
+    "period_filter": null,
+    "records": 11706,
+    "seed": 20260815,
+    "track": "B",
+    "train_words": 127843324,
+    "validation_words": 6723257,
+    "words": 134566581
+  },
+  "corpus_name": "corpus-b",
+  "counts": {
+    "broken": 17,
+    "chars": 100199,
+    "dist_after": 1643,
+    "dist_before": 2848,
+    "fixed": 1109,
+    "kept": 12006,
+    "miscorrected": 84,
+    "missed": 1184,
+    "silent_after": 434,
+    "silent_before": 562,
+    "words": 14400
+  },
+  "detection": {
+    "average_precision": 0.564934609070688,
+    "passages_unscored": 0,
+    "prevalence": 0.1657646405772967,
+    "real_word_average_precision": 0.15793683375366024,
+    "real_word_prevalence": 0.06268028377640913,
+    "words": 14412
+  },
+  "examples": {
+    "broken": [
+      {
+        "noisy": "prouocatu",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/11#4",
+        "repaired": "prouocatus",
+        "truth": "prouocatu"
+      },
+      {
+        "noisy": "trustes",
+        "passage": "vicifons/Capitula_missorum_(Carolus_II_Calvus)#4",
+        "repaired": "tristes",
+        "truth": "trustes"
+      },
+      {
+        "noisy": "sauir",
+        "passage": "vicifons/Pactum_Argentoratense_(Carolus_II_Calvus)#4",
+        "repaired": "sanir",
+        "truth": "sauir"
+      },
+      {
+        "noisy": "dreit",
+        "passage": "vicifons/Pactum_Argentoratense_(Carolus_II_Calvus)#4",
+        "repaired": "dicit",
+        "truth": "dreit"
+      },
+      {
+        "noisy": "saluar",
+        "passage": "vicifons/Pactum_Argentoratense_(Carolus_II_Calvus)#4",
+        "repaired": "saluari",
+        "truth": "saluar"
+      },
+      {
+        "noisy": "alnnos",
+        "passage": "edcs-sdam/Syria-01#114",
+        "repaired": "annos",
+        "truth": "alnnos"
+      },
+      {
+        "noisy": "posueTrunt",
+        "passage": "edcs-sdam/Syria-01#204",
+        "repaired": "posuerunt",
+        "truth": "posueTrunt"
+      },
+      {
+        "noisy": "inatum",
+        "passage": "edcs-sdam/Aemilia_/_Regio_VIII-03#121",
+        "repaired": "malum",
+        "truth": "inatum"
+      },
+      {
+        "noisy": "nusi",
+        "passage": "edcs-sdam/Roma-45#283",
+        "repaired": "nisi",
+        "truth": "nusi"
+      },
+      {
+        "noisy": "OMNIUMA",
+        "passage": "edcs-sdam/Roma-45#283",
+        "repaired": "Omnium",
+        "truth": "OMNIUMA"
+      },
+      {
+        "noisy": "alin",
+        "passage": "edcs-sdam/Roma-45#283",
+        "repaired": "alii",
+        "truth": "alin"
+      },
+      {
+        "noisy": "alueritis,",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/36#2",
+        "repaired": "malueritis,",
+        "truth": "alueritis,"
+      },
+      {
+        "noisy": "acidens,",
+        "passage": "vicifons/Baldus/XXV#52",
+        "repaired": "accidens,",
+        "truth": "acidens,"
+      },
+      {
+        "noisy": "Autipho",
+        "passage": "vicifons/De_compendiosa_doctrina/II._De_honestis_et_nove_veterum_dictis_per_litteras#420",
+        "repaired": "Antipho",
+        "truth": "Autipho"
+      },
+      {
+        "noisy": "hicum",
+        "passage": "vicifons/Vita_S._Adalberti_(Joannes_Canaparius)#6",
+        "repaired": "hi cum",
+        "truth": "hicum"
+      },
+      {
+        "noisy": "(decept.",
+        "passage": "vicifons/De_compendiosa_doctrina/II._De_honestis_et_nove_veterum_dictis_per_litteras#1264",
+        "repaired": "(decepti.",
+        "truth": "(decept."
+      },
+      {
+        "noisy": "aduefbium",
+        "passage": "vicifons/De_compendiosa_doctrina/II._De_honestis_et_nove_veterum_dictis_per_litteras#1264",
+        "repaired": "aduerbium",
+        "truth": "aduefbium"
+      }
+    ],
+    "miscorrected": [
+      {
+        "noisy": "Ueratus",
+        "passage": "edcs-sdam/Roma-35#199",
+        "repaired": "Uersatus",
+        "truth": "Ueratius"
+      },
+      {
+        "noisy": "datts",
+        "passage": "vicifons/Carmen_de_statura_feritate_ac_venatione_bisontis#1",
+        "repaired": "datus",
+        "truth": "datis"
+      },
+      {
+        "noisy": "priualo rurnqge",
+        "passage": "vicifons/In_Consistoriali#13",
+        "repaired": "priuato rurnqge",
+        "truth": "priuatorumque"
+      },
+      {
+        "noisy": "Eeclesi ae",
+        "passage": "vicifons/In_Consistoriali#13",
+        "repaired": "Eeclesiae",
+        "truth": "Ecclesiae"
+      },
+      {
+        "noisy": "marty risde",
+        "passage": "vicifons/De_Trinitate_confessio#1",
+        "repaired": "martyr risde",
+        "truth": "martyris"
+      },
+      {
+        "noisy": "crat",
+        "passage": "vicifons/Edictum_de_tributo_Nordmannico_(Carolus_II_Calvus)#2",
+        "repaired": "erat",
+        "truth": "erant"
+      },
+      {
+        "noisy": "detrorsum",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/30#0",
+        "repaired": "retrorsum",
+        "truth": "dextrorsum"
+      },
+      {
+        "noisy": "designatr",
+        "passage": "vicifons/Acta_conventus_Attiniacensis_(Carolus_II_Calvus)#6",
+        "repaired": "designatur",
+        "truth": "designata"
+      },
+      {
+        "noisy": "onte",
+        "passage": "vicifons/Epistolae_et_decreta_(Auctores_varii_PL013)#118",
+        "repaired": "ante",
+        "truth": "fonte"
+      },
+      {
+        "noisy": "nbn tLombardia",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/11#1",
+        "repaired": "non tLombardia",
+        "truth": "nunc"
+      },
+      {
+        "noisy": "ho mnem",
+        "passage": "vicifons/De_Trinitate_confessio#58",
+        "repaired": "ho omnem",
+        "truth": "hominem"
+      },
+      {
+        "noisy": "sacta",
+        "passage": "vicifons/De_laude_novae_militiae_ad_Milites_Templi#26",
+        "repaired": "sancta",
+        "truth": "sacra"
+      },
+      {
+        "noisy": "tllo",
+        "passage": "vicifons/De_laude_novae_militiae_ad_Milites_Templi#26",
+        "repaired": "illo",
+        "truth": "bello"
+      },
+      {
+        "noisy": "ept enarius",
+        "passage": "vicifons/De_civitate_Dei_(ed._Migne)/11#191",
+        "repaired": "ept senarius",
+        "truth": "septenarius"
+      },
+      {
+        "noisy": "collig ltnr,",
+        "passage": "vicifons/De_Trinitate_confessio#53",
+        "repaired": "colligi ltnr,",
+        "truth": "colligitur,"
+      },
+      {
+        "noisy": "Morc ello",
+        "passage": "edcs-sdam/Roma-38#184",
+        "repaired": "More ello",
+        "truth": "Marcello"
+      },
+      {
+        "noisy": "ta ccis",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/36#1",
+        "repaired": "ta locis",
+        "truth": "tactis"
+      },
+      {
+        "noisy": "adquc",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/36#1",
+        "repaired": "atque",
+        "truth": "adhuc"
+      },
+      {
+        "noisy": "salute5.",
+        "passage": "vicifons/Capitula_missa_ad_Francos_et_Aquitanos_(Carolus_II_Calvus)#4",
+        "repaired": "salutem.",
+        "truth": "salutes."
+      },
+      {
+        "noisy": "ucbi s,",
+        "passage": "vicifons/Capitula_missa_ad_Francos_et_Aquitanos_(Carolus_II_Calvus)#4",
+        "repaired": "uobis s,",
+        "truth": "uobis,"
+      },
+      {
+        "noisy": "betum",
+        "passage": "vicifons/Libri_Decem_Epistolarum/VIII#79",
+        "repaired": "beatum",
+        "truth": "metum"
+      },
+      {
+        "noisy": "iustio rcm",
+        "passage": "vicifons/Pactio_Aquensis_(Carolus_II_Calvus)#1",
+        "repaired": "iustio rem",
+        "truth": "iustiorem"
+      },
+      {
+        "noisy": "lib rorum",
+        "passage": "vicifons/Descriptio_Regni_Iaponiae/25.#24",
+        "repaired": "lib rerum",
+        "truth": "librorum"
+      },
+      {
+        "noisy": "qicit.",
+        "passage": "vicifons/Sermones_de_S._Iacobo#94",
+        "repaired": "uicit.",
+        "truth": "dicit."
+      },
+      {
+        "noisy": "eim",
+        "passage": "vicifons/Sermones_de_S._Iacobo#94",
+        "repaired": "enim",
+        "truth": "etiam"
+      },
+      {
+        "noisy": "dininitati s",
+        "passage": "vicifons/Sermones_de_S._Iacobo#94",
+        "repaired": "diuinitati s",
+        "truth": "diuinitatis"
+      },
+      {
+        "noisy": "conet,",
+        "passage": "vicifons/Ex_Moscho#107",
+        "repaired": "tenet,",
+        "truth": "canet,"
+      },
+      {
+        "noisy": "ualo",
+        "passage": "vicifons/Capitula_missorum_(Carolus_II_Calvus)#5",
+        "repaired": "uale",
+        "truth": "ullo"
+      },
+      {
+        "noisy": "uideti",
+        "passage": "vicifons/Contra_Faustum_Manichaeum/XI#41",
+        "repaired": "uideri",
+        "truth": "uidetis"
+      },
+      {
+        "noisy": "1ibrar iu5",
+        "passage": "edcs-sdam/Syria-01#204",
+        "repaired": "1ibrar ius",
+        "truth": "librarius"
+      },
+      {
+        "noisy": "liero",
+        "passage": "vicifons/De_gratia_et_libero_arbitrio_(Concilium_Arausicanum_II)#6",
+        "repaired": "uero",
+        "truth": "libero"
+      },
+      {
+        "noisy": "an'ima m,",
+        "passage": "vicifons/De_gratia_et_libero_arbitrio_(Concilium_Arausicanum_II)#6",
+        "repaired": "anima m,",
+        "truth": "animam,"
+      },
+      {
+        "noisy": "obn oxim,",
+        "passage": "vicifons/De_gratia_et_libero_arbitrio_(Concilium_Arausicanum_II)#6",
+        "repaired": "obn olim,",
+        "truth": "obnoxium,"
+      },
+      {
+        "noisy": "tells",
+        "passage": "vicifons/Ex_Moscho#123",
+        "repaired": "tellus",
+        "truth": "telis"
+      },
+      {
+        "noisy": "uo1en tes",
+        "passage": "vicifons/Propositiones_ad_juvenes_acuendos#6",
+        "repaired": "uolens tes",
+        "truth": "uolentes"
+      },
+      {
+        "noisy": "oc u1i",
+        "passage": "vicifons/Epistola_ad_Witonem_(Hervaeus_Rhemensis)#36",
+        "repaired": "oc uii",
+        "truth": "oculi"
+      },
+      {
+        "noisy": "illbm",
+        "passage": "vicifons/Diplomata_(Pippinus_Francorum)#118",
+        "repaired": "illum",
+        "truth": "illam"
+      },
+      {
+        "noisy": "cgros",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/11#6",
+        "repaired": "agros",
+        "truth": "egros"
+      },
+      {
+        "noisy": "coltibus",
+        "passage": "vicifons/Capitulare_Carisiacense_(Carolus_II_Calvus)#0",
+        "repaired": "collibus",
+        "truth": "comitibus"
+      },
+      {
+        "noisy": "uxoree",
+        "passage": "vicifons/De_viris_illustribus_(Pius_II)/11#2",
+        "repaired": "uxorem",
+        "truth": "uxores"
+      }
+    ]
+  },
+  "generated": "2026-09-18T23:22:52+00:00",
+  "interval95": {
+    "cer_reduction": [
+      0.39802519577800477,
+      0.4520990312163617
+    ],
+    "harm_per_1000": [
+      0.5915659596044959,
+      2.444987775061125
+    ],
+    "precision": [
+      0.8976930792377131,
+      0.9316037735849056
+    ],
+    "recall": [
+      0.4420091324200913,
+      0.4906275468622657
+    ],
+    "recall_nonword": [
+      0.4678040726472207,
+      0.5291454442558008
+    ],
+    "recall_real_word": [
+      0.32558139534883723,
+      0.4058252427184466
+    ]
+  },
+  "overall": {
+    "cer_after": 0.01639736923522191,
+    "cer_before": 0.02842343735965429,
+    "cer_reduction": 0.42310393258426965,
+    "harm_per_1000": 1.4139565832155037,
+    "harm_per_1000_inlex": 0.08621432882145012,
+    "harm_per_1000_oov": 37.735849056603776,
+    "precision": 0.9165289256198347,
+    "recall": 0.4665544804375263,
+    "recall_nonword": 0.4975206611570248,
+    "recall_real_word": 0.3665480427046263,
+    "silent_per_1000_after": 30.13888888888889,
+    "silent_per_1000_before": 39.02777777777778,
+    "word_error_after": 0.08923611111111111,
+    "word_error_before": 0.16506944444444444
+  },
+  "per_passage": {
+    "keys": [
+      "broken",
+      "chars",
+      "dist_after",
+      "dist_before",
+      "fixed",
+      "inlex:broken",
+      "inlex:fixed",
+      "inlex:kept",
+      "inlex:miscorrected",
+      "inlex:missed",
+      "kept",
+      "miscorrected",
+      "missed",
+      "nonword:fixed",
+      "nonword:miscorrected",
+      "nonword:missed",
+      "oov:broken",
+      "oov:kept",
+      "oov:miscorrected",
+      "oov:missed",
+      "real:fixed",
+      "real:miscorrected",
+      "real:missed",
+      "silent_after",
+      "silent_before",
+      "words"
+    ],
+    "rows": [
+      "0 434 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 355 2 6 4 0 4 54 0 1 55 0 1 4 0 1 0 1 0 0 0 0 0 0 0 60",
+      "0 431 17 19 3 0 3 43 1 12 43 1 13 2 1 7 0 0 0 1 1 0 6 7 7 60",
+      "0 401 24 40 12 0 12 28 0 19 29 0 19 6 0 13 0 1 0 0 6 0 6 6 12 60",
+      "0 440 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "1 422 2 3 2 0 2 55 0 1 56 0 1 2 0 0 1 1 0 0 0 0 1 2 1 60",
+      "0 404 3 10 8 0 8 46 0 2 50 0 2 7 0 1 0 4 0 0 1 0 1 1 2 60",
+      "0 437 19 35 12 0 12 31 0 17 31 0 17 9 0 14 0 0 0 0 3 0 3 3 6 60",
+      "0 378 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 466 2 3 1 0 1 52 1 2 56 1 2 1 1 2 0 4 0 0 0 0 0 1 0 60",
+      "0 418 7 11 4 0 4 48 0 7 48 0 8 3 0 8 0 0 0 1 1 0 0 0 1 60",
+      "0 479 28 41 9 0 9 32 2 15 33 2 16 6 2 9 0 1 0 1 3 0 7 8 10 60",
+      "0 452 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 419 7 6 0 0 0 52 1 5 54 1 5 0 1 5 0 2 0 0 0 0 0 0 0 60",
+      "0 444 13 25 11 0 11 36 0 11 37 0 12 11 0 11 0 1 0 1 0 0 1 1 1 60",
+      "0 428 24 38 12 0 12 31 1 16 31 1 16 8 0 10 0 0 0 0 4 1 6 7 11 60",
+      "0 397 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 423 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 381 6 15 9 0 9 41 0 5 45 0 6 8 0 1 0 4 0 1 1 0 5 5 6 60",
+      "0 458 27 41 13 0 13 29 0 18 29 0 18 8 0 14 0 0 0 0 5 0 4 4 9 60",
+      "0 434 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 427 2 3 2 0 2 53 0 2 56 0 2 2 0 2 0 3 0 0 0 0 0 0 0 60",
+      "0 405 4 13 9 0 9 45 0 5 46 0 5 8 0 2 0 1 0 0 1 0 3 3 4 60",
+      "0 436 14 25 11 0 11 38 1 9 39 1 9 10 1 8 0 1 0 0 1 0 1 2 2 60",
+      "1 448 1 0 0 0 0 58 0 0 59 0 0 0 0 0 1 1 0 0 0 0 0 1 0 60",
+      "0 421 0 4 4 0 4 56 0 0 56 0 0 4 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 418 7 13 7 0 7 49 0 4 49 0 4 7 0 1 0 0 0 0 0 0 3 3 3 60",
+      "0 438 17 27 10 0 10 36 1 13 36 1 13 9 1 10 0 0 0 0 1 0 3 4 4 60",
+      "0 426 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 442 1 1 0 0 0 57 0 1 59 0 1 0 0 0 0 2 0 0 0 0 1 1 1 60",
+      "0 445 4 6 3 0 3 52 1 3 53 1 3 3 0 2 0 1 0 0 0 1 1 2 2 60",
+      "0 407 15 27 10 0 10 37 1 10 37 1 12 6 1 7 0 0 0 2 4 0 5 5 9 60",
+      "0 401 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 470 1 6 4 0 4 54 0 1 55 0 1 4 0 1 0 1 0 0 0 0 0 0 0 60",
+      "0 442 9 12 3 0 3 46 0 4 49 0 8 3 0 7 0 3 0 4 0 0 1 1 1 60",
+      "0 429 7 18 10 0 10 45 0 5 45 0 5 10 0 2 0 0 0 0 0 0 3 3 3 60",
+      "3 313 4 0 0 0 0 45 0 0 57 0 0 0 0 0 3 12 0 0 0 0 0 3 0 60",
+      "0 402 1 2 1 0 1 56 0 2 57 0 2 0 0 2 0 1 0 0 1 0 0 0 1 60",
+      "0 446 4 14 8 0 8 47 0 5 47 0 5 7 0 1 0 0 0 0 1 0 4 4 5 60",
+      "0 387 23 30 5 0 5 34 0 15 37 0 18 5 0 16 0 3 0 3 0 0 2 2 2 60",
+      "0 477 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 450 0 2 2 0 2 58 0 0 58 0 0 1 0 0 0 0 0 0 1 0 0 0 1 60",
+      "0 475 14 20 5 0 5 41 0 12 43 0 12 4 0 10 0 2 0 0 1 0 2 2 3 60",
+      "0 389 23 33 10 0 10 33 1 16 33 1 16 7 1 11 0 0 0 0 3 0 5 6 8 60",
+      "0 435 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 419 0 3 2 0 2 57 0 0 58 0 0 2 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 429 6 12 5 0 5 46 0 7 48 0 7 4 0 5 0 2 0 0 1 0 2 2 3 60",
+      "0 367 11 30 15 0 15 31 0 11 34 0 11 12 0 3 0 3 0 0 3 0 8 8 11 60",
+      "0 424 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 422 0 3 3 0 3 57 0 0 57 0 0 3 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 436 2 9 5 0 5 52 0 2 53 0 2 4 0 0 0 1 0 0 1 0 2 2 3 60",
+      "0 377 20 24 5 0 5 41 2 11 42 2 11 5 1 6 0 1 0 0 0 1 5 7 6 60",
+      "0 384 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 388 1 1 0 0 0 56 0 2 58 0 2 0 0 2 0 2 0 0 0 0 0 0 0 60",
+      "0 388 3 7 5 0 5 52 1 0 54 1 0 4 1 0 0 2 0 0 1 0 0 1 1 60",
+      "0 397 9 19 11 0 11 42 1 6 42 1 6 9 1 3 0 0 0 0 2 0 3 3 5 60",
+      "0 388 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 469 1 2 1 0 1 57 0 2 57 0 2 0 0 2 0 0 0 0 1 0 0 0 1 60",
+      "0 408 11 22 12 0 12 37 0 8 40 0 8 8 0 8 0 3 0 0 4 0 0 0 4 60",
+      "0 395 27 31 5 0 5 31 1 23 31 1 23 4 1 14 0 0 0 0 1 0 9 10 10 60",
+      "0 438 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "1 392 3 2 0 0 0 58 0 0 58 0 1 0 0 1 1 0 0 1 0 0 0 1 0 60",
+      "0 402 3 8 5 0 5 50 0 4 51 0 4 3 0 2 0 1 0 0 2 0 2 2 4 60",
+      "0 450 27 42 12 0 12 32 0 16 32 0 16 10 0 12 0 0 0 0 2 0 4 4 6 60",
+      "0 386 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 418 2 3 2 0 2 53 0 2 56 0 2 2 0 2 0 3 0 0 0 0 0 0 0 60",
+      "0 443 2 4 2 0 2 50 0 1 56 0 2 2 0 1 0 6 0 1 0 0 1 1 1 60",
+      "0 392 25 32 6 0 6 30 0 18 34 0 20 4 0 16 0 4 0 2 2 0 4 4 6 60",
+      "0 393 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 452 4 8 3 0 3 52 0 5 52 0 5 3 0 4 0 0 0 0 0 0 1 1 1 60",
+      "0 401 11 17 5 0 5 46 0 9 46 0 9 5 0 3 0 0 0 0 0 0 6 6 6 60",
+      "0 448 25 34 11 0 11 31 2 16 31 2 16 10 2 12 0 0 0 0 1 0 4 6 5 60",
+      "0 505 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 371 0 1 1 0 1 54 0 0 59 0 0 1 0 0 0 5 0 0 0 0 0 0 0 60",
+      "0 393 5 16 8 0 8 49 0 3 49 0 3 8 0 1 0 0 0 0 0 0 2 2 2 60",
+      "0 443 26 35 8 0 8 30 2 18 30 2 20 5 2 16 0 0 0 2 3 0 4 6 7 60",
+      "0 434 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 409 1 2 1 0 1 54 0 2 57 0 2 1 0 2 0 3 0 0 0 0 0 0 0 60",
+      "0 430 5 12 7 0 7 47 0 6 47 0 6 7 0 5 0 0 0 0 0 0 1 1 1 60",
+      "0 394 9 20 10 0 10 40 0 10 40 0 10 8 0 8 0 0 0 0 2 0 2 2 4 60",
+      "0 431 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 383 6 8 2 0 2 52 0 6 52 0 6 2 0 4 0 0 0 0 0 0 2 2 2 60",
+      "0 373 4 11 6 0 6 48 0 6 48 0 6 3 0 6 0 0 0 0 3 0 0 0 3 60",
+      "0 430 6 20 14 0 14 40 1 2 43 1 2 14 1 1 0 3 0 0 0 0 1 2 1 60",
+      "0 415 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 416 1 4 2 0 2 56 0 1 57 0 1 2 0 1 0 1 0 0 0 0 0 0 0 60",
+      "0 434 1 9 7 0 7 51 0 1 52 0 1 6 0 1 0 1 0 0 1 0 0 0 1 60",
+      "0 456 25 38 11 0 11 34 0 13 35 0 14 9 0 14 0 1 0 1 2 0 0 0 2 60",
+      "0 428 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 439 0 4 4 0 4 53 0 0 56 0 0 3 0 0 0 3 0 0 1 0 0 0 1 60",
+      "0 505 7 15 7 0 7 46 0 5 47 0 6 7 0 5 0 1 0 1 0 0 1 1 1 60",
+      "0 401 11 25 11 0 11 35 1 11 36 1 12 9 1 11 0 1 0 1 2 0 1 2 3 60",
+      "0 443 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 395 4 6 2 0 2 52 0 3 52 0 6 2 0 6 0 0 0 3 0 0 0 0 0 60",
+      "0 466 8 10 2 0 2 48 1 5 52 1 5 1 0 3 0 4 0 0 1 1 2 3 4 60",
+      "0 437 27 38 9 0 9 29 3 18 30 3 18 9 2 16 0 1 0 0 0 1 2 5 3 60",
+      "0 390 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 404 0 3 2 0 2 55 0 0 58 0 0 2 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 437 8 11 4 0 4 46 1 8 47 1 8 4 1 6 0 1 0 0 0 0 2 3 2 60",
+      "0 417 22 36 11 0 11 33 1 13 35 1 13 10 0 10 0 2 0 0 1 1 3 4 5 60",
+      "0 413 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 393 3 7 4 0 4 54 1 1 54 1 1 4 0 0 0 0 0 0 0 1 1 2 2 60",
+      "1 475 9 22 10 0 10 42 1 5 43 1 5 10 1 3 1 1 0 0 0 0 2 3 2 60",
+      "0 434 22 32 10 0 10 37 3 10 37 3 10 7 3 6 0 0 0 0 3 0 4 6 7 60",
+      "0 398 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 408 3 8 4 0 4 54 0 2 54 0 2 3 0 1 0 0 0 0 1 0 1 1 2 60",
+      "0 378 8 9 2 0 2 51 1 6 51 1 6 2 1 2 0 0 0 0 0 0 4 5 4 60",
+      "0 409 16 27 8 0 8 40 1 10 40 1 11 4 1 10 0 0 0 1 4 0 1 2 5 60",
+      "0 378 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 407 1 3 2 0 2 55 0 1 57 0 1 1 0 0 0 2 0 0 1 0 1 1 2 60",
+      "0 394 7 13 6 0 6 49 0 3 50 0 4 4 0 4 0 1 0 1 2 0 0 0 2 60",
+      "0 407 31 38 6 0 6 33 1 20 33 1 20 3 1 18 0 0 0 0 3 0 2 3 5 60",
+      "0 377 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 401 2 3 1 0 1 54 0 1 57 0 2 1 0 1 0 3 0 1 0 0 1 1 1 60",
+      "0 396 2 9 6 0 6 52 0 1 53 0 1 6 0 0 0 1 0 0 0 0 1 1 1 60",
+      "0 422 5 21 13 0 13 41 0 4 43 0 4 8 0 2 0 2 0 0 5 0 2 2 7 60",
+      "0 423 0 0 0 0 0 56 0 0 60 0 0 0 0 0 0 4 0 0 0 0 0 0 0 60",
+      "0 440 3 3 0 0 0 57 0 3 57 0 3 0 0 1 0 0 0 0 0 0 2 2 2 60",
+      "0 412 12 18 6 0 6 40 1 8 42 1 11 4 1 7 0 2 0 3 2 0 4 5 6 60",
+      "0 404 21 34 11 0 11 33 1 14 34 1 14 8 1 10 0 1 0 0 3 0 4 5 7 60",
+      "0 453 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 441 6 8 3 0 3 48 1 3 53 1 3 3 1 0 0 5 0 0 0 0 3 4 3 60",
+      "0 437 7 12 4 0 4 48 0 4 50 0 6 3 0 6 0 2 0 2 1 0 0 0 1 60",
+      "0 392 17 26 8 0 8 37 1 13 37 1 14 6 1 10 0 0 0 1 2 0 4 5 6 60",
+      "0 366 0 0 0 0 0 56 0 0 60 0 0 0 0 0 0 4 0 0 0 0 0 0 0 60",
+      "0 451 5 4 0 0 0 46 1 0 57 1 2 0 1 2 0 11 0 2 0 0 0 1 0 60",
+      "0 422 3 9 6 0 6 50 0 4 50 0 4 5 0 2 0 0 0 0 1 0 2 2 3 60",
+      "0 404 24 35 12 0 12 27 2 15 30 2 16 9 2 12 0 3 0 1 3 0 4 6 7 60",
+      "1 396 3 0 0 0 0 52 0 0 59 0 0 0 0 0 1 7 0 0 0 0 0 1 0 60",
+      "0 411 1 2 1 0 1 56 0 1 58 0 1 1 0 1 0 2 0 0 0 0 0 0 0 60",
+      "0 428 4 8 3 0 3 47 0 6 51 0 6 3 0 5 0 4 0 0 0 0 1 1 1 60",
+      "0 438 21 38 12 0 12 34 1 12 35 1 12 11 0 11 0 1 0 0 1 1 1 2 3 60",
+      "0 393 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 438 4 5 1 0 1 54 0 3 56 0 3 0 0 2 0 2 0 0 1 0 1 1 2 60",
+      "0 428 16 23 7 0 7 43 1 5 46 1 6 7 1 4 0 3 0 1 0 0 2 3 2 60",
+      "0 437 28 42 12 0 12 32 1 15 32 1 15 10 1 13 0 0 0 0 2 0 2 3 4 60",
+      "0 426 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 449 2 6 3 0 3 55 0 2 55 0 2 3 0 2 0 0 0 0 0 0 0 0 0 60",
+      "0 404 5 12 6 0 6 50 2 2 50 2 2 6 2 1 0 0 0 0 0 0 1 3 1 60",
+      "0 423 22 31 10 0 10 36 2 11 37 2 11 10 2 8 0 1 0 0 0 0 3 5 3 60",
+      "0 403 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 391 1 6 4 0 4 50 0 1 55 0 1 2 0 1 0 5 0 0 2 0 0 0 2 60",
+      "3 314 12 9 4 1 4 43 0 6 47 0 6 4 0 4 2 4 0 0 0 0 2 5 2 60",
+      "0 410 14 24 9 0 9 37 1 11 39 1 11 8 1 6 0 2 0 0 1 0 5 6 6 60",
+      "0 429 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 453 0 2 2 0 2 57 0 0 58 0 0 2 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 434 4 14 9 0 9 47 0 4 47 0 4 6 0 1 0 0 0 0 3 0 3 3 6 60",
+      "0 420 23 34 8 0 8 38 1 13 38 1 13 7 1 9 0 0 0 0 1 0 4 5 5 60",
+      "0 426 0 0 0 0 0 52 0 0 60 0 0 0 0 0 0 8 0 0 0 0 0 0 0 60",
+      "0 503 4 5 1 0 1 48 0 4 53 0 6 1 0 6 0 5 0 2 0 0 0 0 0 60",
+      "0 404 7 14 6 0 6 46 2 4 47 2 5 5 0 4 0 1 0 1 1 2 1 3 4 60",
+      "1 381 15 27 12 0 12 36 4 4 39 4 4 11 3 4 1 3 0 0 1 1 0 3 2 60",
+      "0 388 0 0 0 0 0 57 0 0 60 0 0 0 0 0 0 3 0 0 0 0 0 0 0 60",
+      "0 362 4 6 1 0 1 52 0 3 55 0 4 1 0 2 0 3 0 1 0 0 2 2 2 60",
+      "0 378 5 15 6 0 6 45 0 4 50 0 4 4 0 3 0 5 0 0 2 0 1 1 3 60",
+      "0 422 20 34 13 0 13 30 0 12 35 0 12 13 0 7 0 5 0 0 0 0 5 5 5 60",
+      "0 447 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 432 3 4 1 0 1 53 0 2 56 0 3 1 0 1 0 3 0 1 0 0 2 2 2 60",
+      "0 386 7 13 7 0 7 47 1 4 48 1 4 7 1 1 0 1 0 0 0 0 3 4 3 60",
+      "0 364 10 21 8 0 8 44 0 8 44 0 8 7 0 5 0 0 0 0 1 0 3 3 4 60",
+      "0 427 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 438 1 7 5 0 5 51 0 0 54 0 1 5 0 1 0 3 0 1 0 0 0 0 0 60",
+      "0 443 9 15 5 0 5 44 1 9 45 1 9 4 1 7 0 1 0 0 1 0 2 3 3 60",
+      "0 374 22 27 4 0 4 41 2 11 41 2 13 4 2 10 0 0 0 2 0 0 3 5 3 60",
+      "0 359 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 430 1 4 3 0 3 56 0 1 56 0 1 2 0 0 0 0 0 0 1 0 1 1 2 60",
+      "0 392 9 15 6 0 6 46 0 7 46 0 8 4 0 4 0 0 0 1 2 0 4 4 6 60",
+      "0 443 17 25 8 0 8 40 1 9 42 1 9 7 1 6 0 2 0 0 1 0 3 3 4 60",
+      "0 414 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 432 0 1 1 0 1 55 0 0 59 0 0 1 0 0 0 4 0 0 0 0 0 0 0 60",
+      "0 394 1 9 7 0 7 52 0 0 52 0 1 4 0 1 0 0 0 1 3 0 0 0 3 60",
+      "0 432 22 36 12 0 12 32 1 11 33 2 13 9 2 9 0 1 1 2 3 0 4 5 7 60",
+      "0 364 0 0 0 0 0 54 0 0 60 0 0 0 0 0 0 6 0 0 0 0 0 0 0 60",
+      "0 484 0 6 5 0 5 53 0 0 55 0 0 4 0 0 0 2 0 0 1 0 0 0 1 60",
+      "0 404 9 14 5 0 5 44 1 6 47 1 7 3 1 7 0 3 0 1 2 0 0 0 2 60",
+      "0 402 17 30 13 0 13 33 0 14 33 0 14 9 0 9 0 0 0 0 4 0 5 5 9 60",
+      "0 451 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 403 1 7 7 0 7 51 0 1 52 0 1 7 0 0 0 1 0 0 0 0 1 1 1 60",
+      "0 413 5 12 6 0 6 45 0 5 49 0 5 6 0 4 0 4 0 0 0 0 1 1 1 60",
+      "0 432 18 33 12 0 12 37 2 8 37 2 9 11 2 4 0 0 0 1 1 0 5 7 6 60",
+      "0 424 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 422 3 6 3 0 3 52 0 2 55 0 2 1 0 2 0 3 0 0 2 0 0 0 2 60",
+      "0 447 4 11 6 0 6 48 0 4 50 0 4 4 0 3 0 2 0 0 2 0 1 1 3 60",
+      "0 390 19 33 15 0 15 31 0 14 31 0 14 13 0 7 0 0 0 0 2 0 7 7 9 60",
+      "0 419 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 385 0 1 1 0 1 58 0 0 59 0 0 1 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 397 6 12 8 0 8 44 1 4 47 1 4 8 1 2 0 3 0 0 0 0 2 3 2 60",
+      "0 444 30 46 12 0 12 28 2 18 28 2 18 8 2 13 0 0 0 0 4 0 5 7 9 60",
+      "0 443 0 0 0 0 0 56 0 0 60 0 0 0 0 0 0 4 0 0 0 0 0 0 0 60",
+      "0 434 5 9 3 0 3 50 0 6 51 0 6 2 0 5 0 1 0 0 1 0 1 1 2 60",
+      "0 409 3 9 6 0 6 46 0 3 51 0 3 4 0 3 0 5 0 0 2 0 0 0 2 60",
+      "0 394 15 32 14 0 14 32 1 10 34 1 11 11 1 7 0 2 0 1 3 0 4 5 7 60",
+      "0 452 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 419 3 3 0 0 0 56 0 2 57 0 3 0 0 1 0 1 0 1 0 0 2 2 2 60",
+      "0 442 10 18 5 0 5 47 0 5 49 0 6 5 0 5 0 2 0 1 0 0 1 1 1 60",
+      "0 499 19 38 13 0 13 30 0 9 34 0 13 13 0 10 0 4 0 4 0 0 3 3 3 60",
+      "1 434 1 0 0 0 0 53 0 0 59 0 0 0 0 0 1 6 0 0 0 0 0 1 0 60",
+      "0 397 5 7 2 0 2 53 0 3 55 0 3 1 0 1 0 2 0 0 1 0 2 2 3 60",
+      "0 399 6 9 3 0 3 49 0 7 50 0 7 2 0 5 0 1 0 0 1 0 2 2 3 60",
+      "0 154 3 3 0 0 0 54 0 6 54 0 6 0 0 2 0 0 0 0 0 0 4 4 4 60",
+      "0 423 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 464 5 8 3 0 3 48 0 5 51 0 6 3 0 2 0 3 0 1 0 0 4 4 4 60",
+      "0 460 7 15 8 0 8 43 0 9 43 0 9 6 0 5 0 0 0 0 2 0 4 4 6 60",
+      "0 406 19 34 13 0 13 34 0 13 34 0 13 9 0 11 0 0 0 0 4 0 2 2 6 60",
+      "0 397 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 508 2 5 4 0 4 55 0 1 55 0 1 4 0 1 0 0 0 0 0 0 0 0 0 60",
+      "0 430 1 10 8 0 8 49 0 2 50 0 2 8 0 2 0 1 0 0 0 0 0 0 0 60",
+      "0 432 10 26 15 0 15 37 0 7 37 0 8 12 0 6 0 0 0 1 3 0 2 2 5 60",
+      "0 418 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "1 417 2 2 1 0 1 48 0 1 57 0 1 1 0 0 1 9 0 0 0 0 1 2 1 60",
+      "0 427 6 8 2 0 2 43 0 4 51 0 7 2 0 5 0 8 0 3 0 0 2 2 2 60",
+      "0 412 9 23 11 0 11 41 0 6 42 0 7 8 0 5 0 1 0 1 3 0 2 2 5 60",
+      "1 431 1 0 0 0 0 54 0 0 59 0 0 0 0 0 1 5 0 0 0 0 0 1 0 60",
+      "2 380 4 3 1 0 1 40 0 1 55 0 2 1 0 2 2 15 0 1 0 0 0 2 0 60",
+      "0 429 3 10 5 0 5 50 0 5 50 0 5 5 0 4 0 0 0 0 0 0 1 1 1 60",
+      "0 391 11 26 14 0 14 36 1 8 37 1 8 9 1 3 0 1 0 0 5 0 5 6 10 60",
+      "0 438 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 382 0 5 4 0 4 56 0 0 56 0 0 3 0 0 0 0 0 0 1 0 0 0 1 60",
+      "0 421 11 12 2 0 2 47 1 8 48 1 9 1 1 7 0 1 0 1 1 0 2 3 3 60",
+      "0 350 14 27 11 0 11 33 1 10 38 1 10 9 1 3 0 5 0 0 2 0 7 8 9 60",
+      "0 393 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 399 0 1 1 0 1 59 0 0 59 0 0 0 0 0 0 0 0 0 1 0 0 0 1 60",
+      "0 503 7 12 5 0 5 42 1 6 46 1 8 5 1 8 0 4 0 2 0 0 0 1 0 60",
+      "0 460 25 41 13 0 13 33 0 13 34 0 13 11 0 12 0 1 0 0 2 0 1 1 3 60",
+      "0 419 0 0 0 0 0 56 0 0 60 0 0 0 0 0 0 4 0 0 0 0 0 0 0 60",
+      "0 416 0 0 0 0 0 58 0 0 60 0 0 0 0 0 0 2 0 0 0 0 0 0 0 60",
+      "0 421 1 9 9 0 9 48 0 1 50 0 1 6 0 1 0 2 0 0 3 0 0 0 3 60",
+      "0 425 15 30 15 0 15 36 1 7 36 1 8 11 1 8 0 0 0 1 4 0 0 1 4 60",
+      "0 411 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 531 1 7 6 0 6 52 0 1 53 0 1 5 0 1 0 1 0 0 1 0 0 0 1 60",
+      "0 395 2 7 4 0 4 54 1 0 54 1 1 4 1 1 0 0 0 1 0 0 0 1 0 60",
+      "0 390 25 31 10 0 10 29 2 15 33 2 15 5 2 6 0 4 0 0 5 0 9 10 14 60",
+      "0 385 0 0 0 0 0 60 0 0 60 0 0 0 0 0 0 0 0 0 0 0 0 0 0 60",
+      "0 443 1 4 3 0 3 55 0 1 56 0 1 2 0 1 0 1 0 0 1 0 0 0 1 60",
+      "0 325 8 9 1 0 1 53 1 5 53 1 5 1 1 3 0 0 0 0 0 0 2 3 2 60",
+      "0 414 19 38 15 0 15 33 2 10 33 2 10 13 2 9 0 0 0 0 2 0 1 3 3 60",
+      "0 365 0 0 0 0 0 59 0 0 60 0 0 0 0 0 0 1 0 0 0 0 0 0 0 60",
+      "0 473 1 5 4 0 4 54 0 2 54 0 2 3 0 2 0 0 0 0 1 0 0 0 1 60",
+      "0 443 7 14 7 0 7 44 0 4 47 0 6 5 0 5 0 3 0 2 2 0 1 1 3 60",
+      "0 369 19 26 8 0 8 37 1 13 38 1 13 5 1 10 0 1 0 0 3 0 3 4 6 60"
+    ]
+  },
+  "rule": {
+    "capital": 2.0,
+    "join": 4.0,
+    "known": 4.0,
+    "margin": 2.0,
+    "repeated": 0.0,
+    "seen": 0.0,
+    "short": 4,
+    "split": 0.0,
+    "unknown": 0.0,
+    "weight": 1.5
+  },
+  "schema_version": 1,
+  "seconds": 43.0,
+  "system": "unigram",
+  "tokenizer": {
+    "sha256": "f64b7246a477af75",
+    "vocab": 4000
+  }
+}
