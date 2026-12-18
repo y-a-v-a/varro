@@ -1,0 +1,372 @@
+{
+  "against_temperature": {
+    "first_attempt": {
+      "high": -1.0540040817254348,
+      "low": -1.4142504698674618,
+      "percent": -1.2318350677139378
+    },
+    "parallel": {
+      "high": -2.7687856489121754,
+      "low": -3.8922781302470955,
+      "percent": -3.317924053067578
+    },
+    "parallel_writing": {
+      "high": -1.8031967949124872,
+      "low": -2.232668942062954,
+      "percent": -2.0127217485902626
+    },
+    "rule": {
+      "high": -6.441984357790764,
+      "low": -7.931482566263936,
+      "percent": -7.17543731907565
+    }
+  },
+  "authors": [
+    "Anonymus",
+    "Frontinus, Sextus Iulius",
+    "Manilius",
+    "Pomponius Mela",
+    "Tertullianus",
+    "Varro"
+  ],
+  "authors_beating_temperature": {
+    "first_attempt": 6,
+    "parallel": 5,
+    "parallel_writing": 6,
+    "rule": 6
+  },
+  "frozen": {
+    "first_attempt": {
+      "boost": 0.75,
+      "temperature": 1.1
+    },
+    "parallel": {
+      "boost": 3.0,
+      "sharpness": 5.0,
+      "temperature": 1.1
+    },
+    "rule": {
+      "copy": 2.0,
+      "normalised": true,
+      "seen": 0.75,
+      "temperature": 1.2
+    },
+    "temperature": 1.1
+  },
+  "parallel_vs_first_attempt": {
+    "high": -1.7167232695627588,
+    "low": -2.5294230914999605,
+    "percent": -2.1121066558073887
+  },
+  "parallel_vs_rule": {
+    "high": 4.451424253489011,
+    "low": 3.860308261583345,
+    "percent": 4.1557031399845235
+  },
+  "provenance": {
+    "corpus": {
+      "group_by": "author",
+      "period_filter": [
+        "CLASSICAL"
+      ],
+      "records": 261,
+      "seed": 20260815,
+      "track": "A",
+      "train_words": 4805330,
+      "validation_words": 250583,
+      "words": 5055913
+    },
+    "mlx": "0.32.0",
+    "model": "latin-vii",
+    "model_sha256": "45aa40fb28a18c331170535a3decff69f3eb215a456b8c9a3f0e43146b70efb1",
+    "numpy": "2.5.4",
+    "python": "3.14.6",
+    "seed": 20261103,
+    "tokenizer": {
+      "sha256": "f64b7246a477af75",
+      "vocab": 4000
+    }
+  },
+  "tokens_scored": 354048,
+  "unedited_perplexity": 73.10051073911502,
+  "verdict": {
+    "parallel_beats_first_attempt": true,
+    "parallel_beats_temperature": true,
+    "parallel_level_with_rule": false,
+    "writing_boost_beats_temperature": true
+  },
+  "versions": {
+    "first_attempt": {
+      "against_unedited": {
+        "high": -2.6387996766143784,
+        "low": -3.232046784297926,
+        "percent": -2.930462471769235
+      },
+      "by_author": {
+        "Anonymus": {
+          "after": 74.10946837687639,
+          "before": 76.79462491841913,
+          "percent": -3.4965422962808246,
+          "windows": 242
+        },
+        "Frontinus, Sextus Iulius": {
+          "after": 66.13138930824049,
+          "before": 68.73692610502636,
+          "percent": -3.790592545271454,
+          "windows": 304
+        },
+        "Manilius": {
+          "after": 37.26921991227853,
+          "before": 37.438323107011385,
+          "percent": -0.45168474626787747,
+          "windows": 262
+        },
+        "Pomponius Mela": {
+          "after": 84.42988120365409,
+          "before": 86.5816821382277,
+          "percent": -2.48528427888276,
+          "windows": 151
+        },
+        "Tertullianus": {
+          "after": 130.7093197885394,
+          "before": 138.78711879213418,
+          "percent": -5.820280061936556,
+          "windows": 150
+        },
+        "Varro": {
+          "after": 88.8884478232182,
+          "before": 91.11948212310443,
+          "percent": -2.448471224706983,
+          "windows": 274
+        }
+      },
+      "leave_one_out": {
+        "Anonymus": -2.8099737992916984,
+        "Frontinus, Sextus Iulius": -2.6867418999242942,
+        "Manilius": -3.500846271110458,
+        "Pomponius Mela": -2.984885708708407,
+        "Tertullianus": -2.5729069381150493,
+        "Varro": -3.0491804395693323
+      },
+      "perplexity": 70.95832770523361
+    },
+    "parallel": {
+      "against_unedited": {
+        "high": -4.335696158362234,
+        "low": -5.659914032371471,
+        "percent": -4.98067463466445
+      },
+      "by_author": {
+        "Anonymus": {
+          "after": 71.88890370920672,
+          "before": 76.79462491841913,
+          "percent": -6.388104915446746,
+          "windows": 242
+        },
+        "Frontinus, Sextus Iulius": {
+          "after": 62.90104346376285,
+          "before": 68.73692610502636,
+          "percent": -8.49017110882524,
+          "windows": 304
+        },
+        "Manilius": {
+          "after": 37.0382559788776,
+          "before": 37.438323107011385,
+          "percent": -1.0686032250703525,
+          "windows": 262
+        },
+        "Pomponius Mela": {
+          "after": 84.82631964187846,
+          "before": 86.5816821382277,
+          "percent": -2.0274063208275517,
+          "windows": 151
+        },
+        "Tertullianus": {
+          "after": 129.99740220784983,
+          "before": 138.78711879213418,
+          "percent": -6.333236586205803,
+          "windows": 150
+        },
+        "Varro": {
+          "after": 87.21862076347091,
+          "before": 91.11948212310443,
+          "percent": -4.28103987066496,
+          "windows": 274
+        }
+      },
+      "leave_one_out": {
+        "Anonymus": -4.67945692699775,
+        "Frontinus, Sextus Iulius": -3.967818223784869,
+        "Manilius": -5.872471339052199,
+        "Pomponius Mela": -5.3364628091623345,
+        "Tertullianus": -4.81480242303991,
+        "Varro": -5.152743733136189
+      },
+      "perplexity": 69.45961214292177
+    },
+    "parallel_writing": {
+      "against_unedited": {
+        "high": -3.375842748847502,
+        "low": -4.039607420103996,
+        "percent": -3.6979193646515363
+      },
+      "by_author": {
+        "Anonymus": {
+          "after": 73.70198388372496,
+          "before": 76.79462491841913,
+          "percent": -4.027158200172942,
+          "windows": 242
+        },
+        "Frontinus, Sextus Iulius": {
+          "after": 65.37020711256952,
+          "before": 68.73692610502636,
+          "percent": -4.897977234700113,
+          "windows": 304
+        },
+        "Manilius": {
+          "after": 37.036474800368836,
+          "before": 37.438323107011385,
+          "percent": -1.0733608593897936,
+          "windows": 262
+        },
+        "Pomponius Mela": {
+          "after": 83.67008947086393,
+          "before": 86.5816821382277,
+          "percent": -3.3628275582766043,
+          "windows": 151
+        },
+        "Tertullianus": {
+          "after": 130.12403093302524,
+          "before": 138.78711879213418,
+          "percent": -6.2419970487923475,
+          "windows": 150
+        },
+        "Varro": {
+          "after": 88.0989080768213,
+          "before": 91.11948212310443,
+          "percent": -3.3149596287238348,
+          "windows": 274
+        }
+      },
+      "leave_one_out": {
+        "Anonymus": -3.627944517335757,
+        "Frontinus, Sextus Iulius": -3.3570862059652318,
+        "Manilius": -4.30122326691108,
+        "Pomponius Mela": -3.7389098550200117,
+        "Tertullianus": -3.383747932836312,
+        "Varro": -3.792303093627347
+      },
+      "perplexity": 70.3973127968341
+    },
+    "rule": {
+      "against_unedited": {
+        "high": -7.947415432122751,
+        "low": -9.622713162557005,
+        "percent": -8.771845899182063
+      },
+      "by_author": {
+        "Anonymus": {
+          "after": 67.71944844802111,
+          "before": 76.79462491841913,
+          "percent": -11.817463110261695,
+          "windows": 242
+        },
+        "Frontinus, Sextus Iulius": {
+          "after": 60.92269879061236,
+          "before": 68.73692610502636,
+          "percent": -11.368310684237281,
+          "windows": 304
+        },
+        "Manilius": {
+          "after": 36.85333220210445,
+          "before": 37.438323107011385,
+          "percent": -1.5625456921102954,
+          "windows": 262
+        },
+        "Pomponius Mela": {
+          "after": 81.05795813448908,
+          "before": 86.5816821382277,
+          "percent": -6.379783653221227,
+          "windows": 151
+        },
+        "Tertullianus": {
+          "after": 120.83878387698661,
+          "before": 138.78711879213418,
+          "percent": -12.932277196437337,
+          "windows": 150
+        },
+        "Varro": {
+          "after": 83.17544725353585,
+          "before": 91.11948212310443,
+          "percent": -8.718261654336468,
+          "windows": 274
+        }
+      },
+      "leave_one_out": {
+        "Anonymus": -8.112486698716804,
+        "Frontinus, Sextus Iulius": -8.026672879737951,
+        "Manilius": -10.379209140662182,
+        "Pomponius Mela": -9.060792465653368,
+        "Tertullianus": -8.252332661968554,
+        "Varro": -8.785080081551689
+      },
+      "perplexity": 66.68824658556487
+    },
+    "temperature": {
+      "against_unedited": {
+        "high": -1.573985484482121,
+        "low": -1.8699292024424552,
+        "percent": -1.7198126594939245
+      },
+      "by_author": {
+        "Anonymus": {
+          "after": 75.75563236358605,
+          "before": 76.79462491841913,
+          "percent": -1.3529495793967783,
+          "windows": 242
+        },
+        "Frontinus, Sextus Iulius": {
+          "after": 67.7773518292162,
+          "before": 68.73692610502636,
+          "percent": -1.3960098744362992,
+          "windows": 304
+        },
+        "Manilius": {
+          "after": 37.317987171549774,
+          "before": 37.438323107011385,
+          "percent": -0.3214244802515642,
+          "windows": 262
+        },
+        "Pomponius Mela": {
+          "after": 84.5306671584823,
+          "before": 86.5816821382277,
+          "percent": -2.368878646260253,
+          "windows": 151
+        },
+        "Tertullianus": {
+          "after": 131.5381369153824,
+          "before": 138.78711879213418,
+          "percent": -5.223094145796625,
+          "windows": 150
+        },
+        "Varro": {
+          "after": 89.82795941081149,
+          "before": 91.11948212310443,
+          "percent": -1.417394702208774,
+          "windows": 274
+        }
+      },
+      "leave_one_out": {
+        "Anonymus": -1.7974468139208999,
+        "Frontinus, Sextus Iulius": -1.810849472397691,
+        "Manilius": -2.043805228668394,
+        "Pomponius Mela": -1.639963654325649,
+        "Tertullianus": -1.2848817215499353,
+        "Varro": -1.7943878617225573
+      },
+      "perplexity": 71.84331890126904
+    }
+  },
+  "windows": 1383,
+  "writing_boost": 1.0
+}

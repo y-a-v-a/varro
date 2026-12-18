@@ -1,0 +1,46 @@
+{
+  "bytes": 52357139,
+  "entries_written_after_widening": 314946,
+  "file": "checkpoints/latin-vii-copy.safetensors",
+  "induction_score": 0.41452616453170776,
+  "nonzero_parameters": 7594578,
+  "official_protocol_including_leak": 66.66896773221177,
+  "old_entries_changed_excluding_temperature": 0,
+  "original_parameters": 7278912,
+  "parameters": 13087800,
+  "provenance": {
+    "corpus": {
+      "group_by": "author",
+      "period_filter": [
+        "CLASSICAL"
+      ],
+      "records": 261,
+      "seed": 20260815,
+      "track": "A",
+      "train_words": 4805330,
+      "validation_words": 250583,
+      "words": 5055913
+    },
+    "mlx": "0.32.0",
+    "model": "latin-vii",
+    "model_sha256": "45aa40fb28a18c331170535a3decff69f3eb215a456b8c9a3f0e43146b70efb1",
+    "numpy": "2.5.4",
+    "python": "3.14.6",
+    "seed": 20261103,
+    "tokenizer": {
+      "sha256": "f64b7246a477af75",
+      "vocab": 4000
+    }
+  },
+  "repeat_test_bits": [
+    16.860498428344727,
+    14.773294448852539,
+    14.072444915771484
+  ],
+  "repeat_test_bits_before_temperature": [
+    17.9216251373291,
+    15.618332862854004,
+    14.846246719360352
+  ],
+  "sha256": "51db2c74dd4bfaec3d782ac118ec4e54dba4a90650b008f2b2303243dff61e0a"
+}

@@ -1,0 +1,133 @@
+{
+  "chosen": {
+    "Anonymus": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.022,
+      "records": [
+        {
+          "id": "corpus-corporum/Anonymus_Rhetorica-ad-Herennium.POS",
+          "license": "NonCommercial",
+          "sha256": "494da3857fde7cf79442afeaa4db864f744c3ff007c5be27a8e1aedde51f1bc5",
+          "work": "Rhetorica ad Herennium"
+        }
+      ],
+      "tokens": 62270
+    },
+    "Frontinus, Sextus Iulius": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.006,
+      "records": [
+        {
+          "id": "corpus-corporum/Frontinus_De-aquis.POS",
+          "license": "NonCommercial",
+          "sha256": "2d89768645d452b7968357bee4aa6f73a00c03534d10908a1d0698b77731571d",
+          "work": "De aquis"
+        },
+        {
+          "id": "corpus-corporum/Frontinus_Strategemata.POS",
+          "license": "NonCommercial",
+          "sha256": "e2df6943bb3bc45044c8757972834b5f635d21af7e0110d8dce93e98c1e2f623",
+          "work": "Strategemata"
+        }
+      ],
+      "tokens": 78116
+    },
+    "Manilius": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.0,
+      "records": [
+        {
+          "id": "corpus-corporum/Manilius_Astronomica.POS",
+          "license": "NonCommercial",
+          "sha256": "bf8b9004269e5233ee409aefc1027892bbdc9ab82acb0d028bf1fd8e32e1ed3f",
+          "work": "Astronomica"
+        }
+      ],
+      "tokens": 67353
+    },
+    "Pomponius Mela": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.008,
+      "records": [
+        {
+          "id": "corpus-corporum/Pomponius-Mela_De-chorographia.POS",
+          "license": "NonCommercial",
+          "sha256": "5717e4b2349ae9fc499ff433b8bb062838054d9dda1ea2f82dc47784d4150ac3",
+          "work": "De chorographia"
+        }
+      ],
+      "tokens": 38958
+    },
+    "Tertullianus": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.0,
+      "records": [
+        {
+          "id": "corpus-corporum/stoa0275.stoa002.opp-lat2.POS",
+          "license": "NonCommercial",
+          "sha256": "562e2835f051901cf1811ed14bde0504b9e35ce43c90eff4f0c6df7163ac8af0",
+          "work": "Ad nationes [CSEL]"
+        },
+        {
+          "id": "corpus-corporum/stoa0275.stoa028.opp-lat2.POS",
+          "license": "NonCommercial",
+          "sha256": "1b84d450923209e169e66e5e20d57ed063a429793963fefc457652aba252832e",
+          "work": "De testimonio animae [CSEL]"
+        }
+      ],
+      "tokens": 38906
+    },
+    "Varro": {
+      "overlap_with_dev_percent": 0.0,
+      "overlap_with_train_percent": 0.061,
+      "records": [
+        {
+          "id": "corpus-corporum/Varro-De_agri_cultura.POS",
+          "license": "NonCommercial",
+          "sha256": "bbb4e607d2d08ddf50e4ab329510de47a86ac97694b84c353455dc43dc7e7590",
+          "work": "De agricultura"
+        }
+      ],
+      "tokens": 70473
+    }
+  },
+  "excluded": {
+    "Aristoteles": "a Greek author in later Latin translation",
+    "Euclides": "a Greek author in later Latin translation",
+    "Fronto": "23.94% of 16-token runs are verbatim in training",
+    "Galenus": "a Greek author in later Latin translation",
+    "Herodotus": "a Greek author in later Latin translation",
+    "Hesiodus": "a Greek author in later Latin translation",
+    "Homerus": "a Greek author in later Latin translation",
+    "Plato": "a Greek author in later Latin translation",
+    "Seneca": "the same author as Seneca, Lucius Annaeus, who is in training",
+    "Terentius Afer": "the same author as Terence, who is in training"
+  },
+  "rule": {
+    "aliases": {
+      "Seneca": "Seneca, Lucius Annaeus",
+      "Terentius Afer": "Terence"
+    },
+    "author_in_neither": [
+      "classical.train",
+      "classical.validation"
+    ],
+    "max_overlap_percent": 1.0,
+    "min_tokens": 20000,
+    "overlap_run_tokens": 16,
+    "period": "CLASSICAL",
+    "source": [
+      "classical-b.train",
+      "classical-b.validation"
+    ],
+    "translations": [
+      "Aristoteles",
+      "Euclides",
+      "Galenus",
+      "Herodotus",
+      "Hesiodus",
+      "Homerus",
+      "Plato"
+    ]
+  }
+}

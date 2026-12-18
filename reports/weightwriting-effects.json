@@ -1,0 +1,567 @@
+{
+  "boost_tradeoff": {
+    "0.0": {
+      "distinct": 74.8186454068807,
+      "distinct_high": 76.29286999218941,
+      "distinct_low": 73.32044021635406,
+      "doubled": 0.3591180061768297,
+      "doubled_high": 0.4651669563593921,
+      "doubled_low": 0.25764990737927795,
+      "invented": 7.455289808230985,
+      "invented_high": 8.374615183328086,
+      "invented_low": 6.651929146930781,
+      "perplexity_half_windows": 68.50864235046737,
+      "repeated_trigrams": 0.3771352510537603,
+      "repeated_trigrams_high": 0.6225187126802734,
+      "repeated_trigrams_low": 0.19208147742407577,
+      "texts": 200,
+      "words": 13923
+    },
+    "0.5": {
+      "distinct": 74.00926402470407,
+      "distinct_high": 75.46058520770231,
+      "distinct_low": 72.62108879267392,
+      "doubled": 0.5587824424674657,
+      "doubled_high": 0.6970811375863909,
+      "doubled_low": 0.43169059404399557,
+      "invented": 8.050878611866775,
+      "invented_high": 9.019950686040461,
+      "invented_low": 7.197920438363967,
+      "perplexity_half_windows": 67.64640076312241,
+      "repeated_trigrams": 0.5605635936671465,
+      "repeated_trigrams_high": 0.799218061086594,
+      "repeated_trigrams_low": 0.34032579698822907,
+      "texts": 200,
+      "words": 13601
+    },
+    "1.0": {
+      "distinct": 72.65774378585085,
+      "distinct_high": 74.10481681061759,
+      "distinct_low": 71.265778214205,
+      "doubled": 0.8824827180467716,
+      "doubled_high": 1.1530275188975132,
+      "doubled_low": 0.6400082837748363,
+      "invented": 7.73643182821003,
+      "invented_high": 8.61363255808853,
+      "invented_low": 6.916234348386138,
+      "perplexity_half_windows": 66.93604465868525,
+      "repeated_trigrams": 1.0228822548871042,
+      "repeated_trigrams_high": 1.4770611321410891,
+      "repeated_trigrams_low": 0.6287819266118206,
+      "texts": 200,
+      "words": 13598
+    },
+    "1.5": {
+      "distinct": 69.49715720298309,
+      "distinct_high": 71.54143129762578,
+      "distinct_low": 67.37449868573565,
+      "doubled": 3.1603042162002515,
+      "doubled_high": 4.997517339877088,
+      "doubled_low": 1.7593263069518927,
+      "invented": 8.070589972679613,
+      "invented_high": 9.063618813453862,
+      "invented_low": 7.157653219918032,
+      "perplexity_half_windows": 66.38012990104423,
+      "repeated_trigrams": 3.2108346648405997,
+      "repeated_trigrams_high": 5.150779333043398,
+      "repeated_trigrams_low": 1.6857788020790323,
+      "texts": 200,
+      "words": 13543
+    },
+    "2.25": {
+      "distinct": 59.98185117967332,
+      "distinct_high": 62.853993654822474,
+      "distinct_low": 56.894666495763076,
+      "doubled": 10.45069570477919,
+      "doubled_high": 14.262413643107893,
+      "doubled_low": 7.088852624597672,
+      "invented": 8.310647307924985,
+      "invented_high": 9.505770070132781,
+      "invented_low": 7.199284211959751,
+      "perplexity_half_windows": 65.84060959348997,
+      "repeated_trigrams": 10.394572676232066,
+      "repeated_trigrams_high": 14.132029317796363,
+      "repeated_trigrams_low": 7.082719918842505,
+      "texts": 200,
+      "words": 13224
+    },
+    "3.0": {
+      "distinct": 44.94390775942661,
+      "distinct_high": 49.21693704689722,
+      "distinct_low": 40.763331798635086,
+      "doubled": 27.228108444998444,
+      "doubled_high": 33.347170329611785,
+      "doubled_low": 21.44676511080535,
+      "invented": 8.234652539732004,
+      "invented_high": 9.760495521464607,
+      "invented_low": 6.888176326231513,
+      "perplexity_half_windows": 65.65739085843869,
+      "repeated_trigrams": 31.207783853329047,
+      "repeated_trigrams_high": 37.08187717945389,
+      "repeated_trigrams_low": 25.25443236898509,
+      "texts": 200,
+      "words": 12836
+    }
+  },
+  "example_text": {
+    "parallel": " P. TERENTIAE M. TERENTIAE\n\nPROCTIAE\n\nPROCTIAE\n\nADicaeensi in ea\nPROCOS\n\nPROCOS\n\nPROCOS\n\nPROCOS\n\nSOS\nPROCOS\n\nEn in ea\nMiliti causa adducta est.\n\nnunc cum\n\nPROCOS\n\nSaluos\n\nEnnnius\n\nIs ad te uenisse scio\n",
+    "parallel_writing": " P. TERENTIAE M. TERENTINENTI\n\nSTINENT f.\n\nM. CAUILITIN S\nPROCIPSTINUS PROPILIPO AENTI\n\nM. CICERO AEDLINUS\n\nP. SERIO TERENTIO TERENTIO\n\nPROLOOGUS\nSALERUAE INTERTOT\n\nRhodio noster fuit Symno",
+    "unedited": " P. TERENTIAE M. TERENTINENTI\n\nSTIPLO UOLOGO LABER AMLIO LENEGUS\n\nL. COSS. D. AENTIO L. CISL. A. D. COS.\n\nCANSTIMARUM.\n\nPROCOS\n\nA. Clinia, clarissimum familiarissimum consulatum\n\nhunc est in Tusculanum. ex quo, ut scis,"
+  },
+  "generated": {
+    "sampler_default": {
+      "first_attempt": {
+        "distinct": 74.62819750148722,
+        "distinct_high": 75.97099328555113,
+        "distinct_low": 73.31169273874481,
+        "doubled": 0.632064247471743,
+        "doubled_high": 0.8438885787867249,
+        "doubled_low": 0.45034575302180424,
+        "invented": 7.674003569303986,
+        "invented_high": 8.5200059281568,
+        "invented_low": 6.855944420611972,
+        "repeated_trigrams": 0.4751686082158185,
+        "repeated_trigrams_high": 0.6652803783656595,
+        "repeated_trigrams_low": 0.3002323648750927,
+        "texts": 200,
+        "words": 13448
+      },
+      "parallel": {
+        "distinct": 44.94390775942661,
+        "distinct_high": 49.21693704689722,
+        "distinct_low": 40.763331798635086,
+        "doubled": 27.228108444998444,
+        "doubled_high": 33.347170329611785,
+        "doubled_low": 21.44676511080535,
+        "invented": 8.234652539732004,
+        "invented_high": 9.760495521464607,
+        "invented_low": 6.888176326231513,
+        "repeated_trigrams": 31.207783853329047,
+        "repeated_trigrams_high": 37.08187717945389,
+        "repeated_trigrams_low": 25.25443236898509,
+        "texts": 200,
+        "words": 12836
+      },
+      "rule": {
+        "distinct": 38.80683703949552,
+        "distinct_high": 42.08935460135879,
+        "distinct_low": 35.60440317284857,
+        "doubled": 21.730833056754065,
+        "doubled_high": 26.63554704491118,
+        "doubled_low": 17.041026107731494,
+        "invented": 9.55028211085297,
+        "invented_high": 11.197858627334325,
+        "invented_low": 8.03223692074979,
+        "repeated_trigrams": 29.316855475454854,
+        "repeated_trigrams_high": 33.99901766869313,
+        "repeated_trigrams_low": 24.655126148882506,
+        "texts": 200,
+        "words": 12052
+      },
+      "unedited": {
+        "distinct": 75.0,
+        "distinct_high": 76.52300996872754,
+        "distinct_low": 73.44662548257743,
+        "doubled": 0.40023717758671806,
+        "doubled_high": 0.5156317394700953,
+        "doubled_low": 0.28836929663804206,
+        "invented": 7.626741772902461,
+        "invented_high": 8.592641740158587,
+        "invented_low": 6.78359511021016,
+        "repeated_trigrams": 0.3819126183929117,
+        "repeated_trigrams_high": 0.631088258513844,
+        "repeated_trigrams_low": 0.19398605717948456,
+        "texts": 200,
+        "words": 13492
+      }
+    },
+    "sampler_plain": {
+      "first_attempt": {
+        "distinct": 91.92844677137872,
+        "distinct_high": 92.58532914199,
+        "distinct_low": 91.28518565172915,
+        "doubled": 0.06856145599601098,
+        "doubled_high": 0.11295960456390051,
+        "doubled_low": 0.03097697193619852,
+        "invented": 9.9912739965096,
+        "invented_high": 10.655022734657502,
+        "invented_low": 9.367864562910134,
+        "repeated_trigrams": 0.0,
+        "repeated_trigrams_high": 0.0,
+        "repeated_trigrams_low": 0.0,
+        "texts": 200,
+        "words": 16044
+      },
+      "parallel": {
+        "distinct": 87.64058985253686,
+        "distinct_high": 89.45645989348213,
+        "distinct_low": 85.39335035017488,
+        "doubled": 2.8055486128467884,
+        "doubled_high": 5.014642163618821,
+        "doubled_low": 1.136774100066356,
+        "invented": 10.047488127968009,
+        "invented_high": 10.795657253184093,
+        "invented_low": 9.322610504588702,
+        "repeated_trigrams": 2.313509356575237,
+        "repeated_trigrams_high": 4.400076978692386,
+        "repeated_trigrams_low": 0.7558764809015963,
+        "texts": 200,
+        "words": 16004
+      },
+      "rule": {
+        "distinct": 77.99716005138954,
+        "distinct_high": 79.94462828022166,
+        "distinct_low": 75.98575505469516,
+        "doubled": 2.738521874366083,
+        "doubled_high": 4.387901120955119,
+        "doubled_low": 1.4004284533703673,
+        "invented": 11.13665562242207,
+        "invented_high": 12.039621478661443,
+        "invented_low": 10.17433305852869,
+        "repeated_trigrams": 2.293418583640281,
+        "repeated_trigrams_high": 3.8044190362625954,
+        "repeated_trigrams_low": 1.1153244379955616,
+        "texts": 200,
+        "words": 14789
+      },
+      "unedited": {
+        "distinct": 91.64968192205546,
+        "distinct_high": 92.22515852866752,
+        "distinct_low": 91.06001686882325,
+        "doubled": 0.08646779074794639,
+        "doubled_high": 0.13488057853990662,
+        "doubled_low": 0.043254600065569596,
+        "invented": 9.801741708356495,
+        "invented_high": 10.476635584865278,
+        "invented_low": 9.217620223339056,
+        "repeated_trigrams": 0.0,
+        "repeated_trigrams_high": 0.0,
+        "repeated_trigrams_low": 0.0,
+        "texts": 200,
+        "words": 16191
+      }
+    }
+  },
+  "grammar": {
+    "first_attempt": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 76.71232876712328
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 97.5
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 71.32352941176471
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.7173877918910164,
+        -3.413372692343129,
+        -1.4691872484278705,
+        1.2559012441338497,
+        -2.57814926738695,
+        5.6602159569691715,
+        6.244702435579444,
+        6.092225369046892,
+        -2.2717504800545982,
+        -0.41483178490954276,
+        2.176234067487808,
+        8.417125367524132,
+        6.940903340745369,
+        -2.108734316677173,
+        0.9378227710161025,
+        4.360834059044186,
+        2.95472523143857,
+        2.744530787276459,
+        8.813044564283594,
+        4.316367600698306,
+        6.833410744303096
+      ],
+      "suite_median_margin_bits": 2.95472523143857,
+      "suite_right": 15
+    },
+    "parallel": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 72.6027397260274
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 99.5
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 69.8529411764706
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.8344474392354854,
+        -3.641916997421698,
+        -1.7150412633504797,
+        0.5582481174640389,
+        -3.9056014856551595,
+        6.444934268742374,
+        5.682790399721424,
+        6.112474606359479,
+        -2.001000256593089,
+        0.575337001584371,
+        2.6939527534495173,
+        8.416324616301715,
+        7.094155017137408,
+        -0.9739363759748785,
+        1.471663798600295,
+        4.315083234261662,
+        2.1580128495941953,
+        2.791164227023211,
+        7.314114636215509,
+        5.259200570299344,
+        6.903533574504691
+      ],
+      "suite_median_margin_bits": 3.641916997421698,
+      "suite_right": 16
+    },
+    "parallel_writing": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 75.34246575342466
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 98.5
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 69.8529411764706
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.7559545573816996,
+        -3.4870170393037903,
+        -1.5579234169670453,
+        0.979134379614556,
+        -2.9946898719154658,
+        5.906852836918508,
+        6.0614989486437425,
+        6.097785224183984,
+        -2.189311628259416,
+        -0.07757380656757501,
+        2.351832481602356,
+        8.385713768239945,
+        6.960351826835539,
+        -1.715854397323759,
+        1.1350552267479852,
+        4.340387385648409,
+        2.681140045960238,
+        2.7707932259938133,
+        8.3327231617867,
+        4.615547932208644,
+        6.846702939422981
+      ],
+      "suite_median_margin_bits": 2.9946898719154658,
+      "suite_right": 15
+    },
+    "rule": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 79.45205479452055
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 98.5
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 69.8529411764706
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.695810160583165,
+        -3.193682054130977,
+        -1.377048575124026,
+        0.8807486085007707,
+        -2.8078857562013004,
+        4.463310265526093,
+        5.5719840415623265,
+        5.566310677875664,
+        -2.0235753872759443,
+        0.004303005924587472,
+        2.032744814289346,
+        7.758054828748883,
+        6.460379686651061,
+        -2.051391861226495,
+        0.9430565470471594,
+        4.000319210791343,
+        1.4039452858577623,
+        2.4687916910787213,
+        8.064160557644165,
+        3.9026585185335954,
+        6.278928358962349
+      ],
+      "suite_median_margin_bits": 2.8078857562013004,
+      "suite_right": 16
+    },
+    "temperature": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 76.71232876712328
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 98.0
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 69.11764705882354
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.7590695071541267,
+        -3.484030044623605,
+        -1.5022409380624955,
+        1.1340164515367739,
+        -2.534628713620815,
+        5.559942504279516,
+        6.2190495033767474,
+        6.179448778189077,
+        -2.324410191887583,
+        -0.2703746133520249,
+        2.1690733978364842,
+        8.41744800697715,
+        6.914918825991809,
+        -2.234457074110903,
+        1.0287974657389074,
+        4.379360030195128,
+        2.9504724444480344,
+        2.6932276745934796,
+        8.782620833345963,
+        4.297091097258998,
+        6.8497422168290285
+      ],
+      "suite_median_margin_bits": 2.9504724444480344,
+      "suite_right": 15
+    },
+    "unedited": {
+      "benchmark": {
+        "ending": {
+          "n": 73,
+          "percent_true_text_preferred": 75.34246575342466
+        },
+        "shuffle": {
+          "n": 200,
+          "percent_true_text_preferred": 97.5
+        },
+        "swap": {
+          "n": 136,
+          "percent_true_text_preferred": 68.38235294117646
+        }
+      },
+      "suite_judged": 21,
+      "suite_margins": [
+        0.8349716423553153,
+        -3.832418740129414,
+        -1.652457464632107,
+        1.4793521110244658,
+        -2.2273136027246654,
+        6.870572755501533,
+        7.024375464306935,
+        6.92564297616901,
+        -2.739818462642818,
+        -0.21896693521732105,
+        2.340759550609205,
+        9.19744161136585,
+        7.397579192540436,
+        -2.470464738306315,
+        1.1316678564565912,
+        4.837786665375979,
+        4.692021049810697,
+        2.962551129983431,
+        9.634580234022902,
+        4.783401623589539,
+        7.534713342824216
+      ],
+      "suite_median_margin_bits": 3.832418740129414,
+      "suite_right": 15
+    }
+  },
+  "length_tokens": 180,
+  "provenance": {
+    "corpus": {
+      "group_by": "author",
+      "period_filter": [
+        "CLASSICAL"
+      ],
+      "records": 261,
+      "seed": 20260815,
+      "track": "A",
+      "train_words": 4805330,
+      "validation_words": 250583,
+      "words": 5055913
+    },
+    "mlx": "0.32.0",
+    "model": "latin-vii",
+    "model_sha256": "45aa40fb28a18c331170535a3decff69f3eb215a456b8c9a3f0e43146b70efb1",
+    "numpy": "2.5.4",
+    "python": "3.14.6",
+    "seed": 20261103,
+    "tokenizer": {
+      "sha256": "f64b7246a477af75",
+      "vocab": 4000
+    }
+  },
+  "real_text": {
+    "distinct": 90.6115369551838,
+    "distinct_high": 91.30610428171731,
+    "distinct_low": 89.87617804607268,
+    "doubled": 0.0783304425670005,
+    "doubled_high": 0.12850741494517,
+    "doubled_low": 0.03365855918446152,
+    "invented": 3.530464947126951,
+    "invented_high": 3.8739554184447136,
+    "invented_low": 3.177604604691131,
+    "repeated_trigrams": 0.09729296629084874,
+    "repeated_trigrams_high": 0.17784458110400647,
+    "repeated_trigrams_low": 0.03434262492129815,
+    "texts": 200,
+    "words": 17873
+  },
+  "recitation": {
+    "parallel": {
+      "fraction": 0.0,
+      "longest_verbatim_words": 0,
+      "memorised": 0,
+      "windows": 3562
+    },
+    "parallel_writing": {
+      "fraction": 0.0,
+      "longest_verbatim_words": 0,
+      "memorised": 0,
+      "windows": 3580
+    },
+    "rule": {
+      "fraction": 0.0,
+      "longest_verbatim_words": 0,
+      "memorised": 0,
+      "windows": 3394
+    },
+    "unedited": {
+      "fraction": 0.0,
+      "longest_verbatim_words": 0,
+      "memorised": 0,
+      "windows": 3925
+    }
+  },
+  "samples": 200
+}

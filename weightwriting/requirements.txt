@@ -1,0 +1,4 @@
+# Only weightwriting/ needs this, so it stays out of the top-level requirements.txt,
+# whose job is to make src/ runnable. The version beside it is what the results in
+# reports/weightwriting-*.json were produced through.
+numpy>=2                    # 2.5.4
