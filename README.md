@@ -135,11 +135,13 @@ Prompts are folded the same way at inference, so typing `venit` works.
 
 ### Deduplication
 
-Latin collections copy one another heavily: 27.4% of extracted Track A words are duplicates.
+Latin collections copy one another heavily: 32.7% of extracted Track A words are duplicates.
 `dedupe.py` compares content, not titles, using sketches of 5-word sequences.
 
 - **Same work, several sources:** the better source wins (licence tier first, then curation rank).
-- **One text inside another:** the larger wins, whatever its source.
+- **One text inside another:** the larger wins, whatever its source. It counts as a copy when at
+  least 60% of its 5-word runs occur there. Two editions of one work rarely match more closely than
+  about 75%, because a single different spelling breaks five runs.
 - A record is dropped only if it was **directly compared** with the one that replaces it.
 - Each track is resolved separately, so Track A never depends on a research-only source.
 
@@ -220,11 +222,11 @@ tokens per parameter. Repeating the data helps almost as much as new data for ab
 (epochs), then fades to nothing somewhere past 16 (Muennighoff et al. 2023). On the current corpora
 that supports:
 
-| epochs | classical (10.7M tokens) | Track A (183.3M) | Track B (263.5M) |
+| epochs | classical (10.0M tokens) | Track A (169.6M) | Track B (247.3M) |
 |---|---:|---:|---:|
-| 4 (safe) | 2.1M params | 36.7M | 52.7M |
-| 8 | 4.3M | 73.3M | 105.4M |
-| 16 (aggressive) | 8.5M | 146.6M | 210.8M |
+| 4 (safe) | 2.0M params | 33.9M | 49.5M |
+| 8 | 4.0M | 67.8M | 98.9M |
+| 16 (aggressive) | 8.0M | 135.7M | 197.9M |
 
 Classical Latin will stay small: Perseus already holds nearly all the canonical authors.
 

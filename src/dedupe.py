@@ -18,9 +18,10 @@ Method
     `uiri` and CSEL's `viri` look like different words and similarity collapses.
 
     Each document is reduced to a bottom-k sketch of its 5-gram hashes
-    (k-minimum values). Jaccard is estimated from sketch overlap, and
-    containment derived from it — containment matters because one witness is
-    often a subset of another rather than its twin.
+    (k-minimum values). Jaccard is estimated from sketch overlap. Containment
+    matters too, because one witness is often a subset of another rather than
+    its twin, and it is MEASURED: the smaller document's sketch is looked up in
+    the larger one's full text. See contained_shares.
 
     Hashing is blake2b, not Python's hash(), which is per-process randomised
     and would make runs irreproducible.
@@ -66,6 +67,22 @@ SHINGLE = 5
 # (liturgical tags, salutations, citation boilerplate) without being the same
 # text. Jaccard is still allowed to mark such records at any length.
 MIN_CONTAINED = 100
+
+# How much of a text must be found inside another for it to be a copy.
+#
+# Two editions of one work do not match run for run: one different spelling
+# breaks the five runs that cross it, so a word in twenty leaves 77%. Measured
+# 2026-12-19 over 9,008 texts by how evenly the match is spread, the share of
+# texts with a real gap (a quarter or more of their length all but unmatched):
+#
+#     shared    45-50%  50-55%  55-60%  60-65%  65-70%  over 70%
+#     with gap    19%     14%      4%      4%      2%      <1%
+#
+# So from 60% up it is the same text in another edition, and below 55% it is
+# often an excerpt or compilation with material of its own. The figure was 0.8
+# while containment was an estimate, which let through real copies and, for
+# short texts, dropped chance matches.
+CONTAINED = 0.6
 
 # Which witness wins when the same work appears in several sources.
 #
@@ -208,6 +225,94 @@ def containment(j: float, size_a: int, size_b: int) -> float:
         return 0.0
     intersection = j * (size_a + size_b) / (1 + j)
     return min(1.0, intersection / min(size_a, size_b))
+
+
+def could_be_contained(j: float, size_a: int, size_b: int, threshold: float,
+                       k: int = SKETCH_K) -> bool:
+    """Whether a Jaccard estimate leaves room for containment at `threshold`.
+
+    Cheap, and only ever a reason to look: it decides which pairs are worth
+    measuring, never which are duplicates. A pair is let through when the
+    sketch values it shares are no more than three standard deviations short of
+    what containment at the threshold would produce.
+    """
+    small, large = sorted((size_a, size_b))
+    if j <= 0 or not small:
+        return False
+    shared = threshold * small
+    union = small + large - shared
+    sampled = min(k, union)
+    expected = sampled * shared / union
+    return j * sampled >= expected - 3 * expected ** 0.5
+
+
+def contained_shares(task: Tuple[str, Sequence[Sequence[int]]]) -> List[float]:
+    """For each sketch, the share of its shingles found anywhere in `text`.
+
+    WHY containment() IS NOT ENOUGH
+        It derives the answer from a sketch of the two documents' union. Put a
+        200-word ode beside a million-word book and nearly all of that sketch
+        is the book: one coincidental match among 1,024 scales up to about a
+        thousand shared shingles, which is five times the ode. So an ode of
+        Horace was dropped as a copy of Erasmus' *Adagia*. The same noise hides
+        real copies by estimating them too low.
+
+        The ode's own sketch does not have that problem. It is an even sample
+        of the ode, or all of it when it has fewer than SKETCH_K shingles, so
+        looking each value up in the book's full set gives the share directly,
+        at any difference in length.
+
+    Module-level and taking one argument because a process pool pickles it.
+    """
+    text, sketches = task
+    tokens = fold(text)
+    wanted = set().union(*sketches)
+    found: Set[int] = set()
+    for i in range(len(tokens) - SHINGLE + 1):
+        value = int.from_bytes(blake2b(" ".join(tokens[i:i + SHINGLE]).encode(),
+                                       digest_size=8).digest(), "big")
+        if value in wanted:
+            found.add(value)
+    return [sum(v in found for v in s) / len(s) if s else 0.0 for s in sketches]
+
+
+def measure_containment(records: List[Dict[str, Any]],
+                        sketches: Sequence[Sequence[int]],
+                        inside: Dict[int, List[int]], jobs: int,
+                        window: int = SKETCH_WINDOW_CHARS
+                        ) -> Iterator[Tuple[int, int, float]]:
+    """(larger, smaller, share of the smaller found in the larger) for each pair.
+
+    `inside` maps each larger document to the smaller ones to look for in it,
+    so a document is hashed once however many pairs it is in. Windowed for the
+    same reason sketch_all is, counting the sketches as well as the text.
+    """
+    def tasks() -> Iterator[List[int]]:
+        batch: List[int] = []
+        weight = 0
+        for large in sorted(inside):
+            batch.append(large)
+            weight += len(records[large]["text"])
+            weight += 8 * sum(len(sketches[s]) for s in inside[large])
+            if weight >= window:
+                yield batch
+                batch, weight = [], 0
+        if batch:
+            yield batch
+
+    def run(mapper) -> Iterator[Tuple[int, int, float]]:
+        for batch in tasks():
+            work = ((records[b]["text"], [sketches[s] for s in inside[b]])
+                    for b in batch)
+            for large, shares in zip(batch, mapper(contained_shares, work)):
+                for small, share in zip(inside[large], shares):
+                    yield large, small, share
+
+    if jobs <= 1:
+        yield from run(map)
+        return
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        yield from run(pool.map)
 
 
 def build_postings(set_sketches: Sequence[Set[int]]) -> Dict[int, List[int]]:
@@ -422,8 +527,9 @@ def main() -> int:
                          "default is both, because both are built")
     ap.add_argument("--jaccard", type=float, default=0.5,
                     help="Jaccard at or above which two works are the same (default 0.5)")
-    ap.add_argument("--containment", type=float, default=0.8,
-                    help="containment at or above which the smaller is redundant (default 0.8)")
+    ap.add_argument("--containment", type=float, default=CONTAINED,
+                    help="containment at or above which the smaller is redundant "
+                         f"(default {CONTAINED})")
     ap.add_argument("--show", type=int, default=25, help="clusters to print")
     ap.add_argument("--jobs", type=int, default=None, metavar="N",
                     help="processes used for sketching (default: every core; "
@@ -488,6 +594,8 @@ def main() -> int:
     # at five sources it scores over a million pairs and says nothing for
     # minutes, which is indistinguishable from a hang to anything watching.
     pairs: List[Tuple[float, float, int, int]] = []
+    inside: Dict[int, List[int]] = defaultdict(list)
+    estimates: Dict[Tuple[int, int], float] = {}
     heartbeat = max(1, len(records) // 20)
     scored = 0
     for i in range(len(records)):
@@ -508,8 +616,19 @@ def main() -> int:
             # where it is needed.
             if est >= args.jaccard:
                 pairs.append((est, cont, i, j))
-            elif cont >= args.containment and min(sizes[i], sizes[j]) >= MIN_CONTAINED:
-                pairs.append((est, cont, i, j))
+            elif (min(sizes[i], sizes[j]) >= MIN_CONTAINED
+                  and could_be_contained(est, sizes[i], sizes[j], args.containment)):
+                small, large = (i, j) if sizes[i] <= sizes[j] else (j, i)
+                inside[large].append(small)
+                estimates[large, small] = est
+
+    print(f"measuring containment for {len(estimates):,} pairs in "
+          f"{len(inside):,} larger document(s) ...", flush=True)
+    for large, small, share in measure_containment(records, sorted_sketches,
+                                                   inside, jobs):
+        if share >= args.containment:
+            pairs.append((estimates[large, small], share,
+                          min(large, small), max(large, small)))
 
     pairs.sort(reverse=True)
     print(f"scored {scored:,} candidate pairs; "

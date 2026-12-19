@@ -10,14 +10,14 @@ In every table, ↑ means higher is better and ↓ means lower is better.
 
 ## At a glance
 
-- **Corpus:** built 2026-08-27. 94.9M words in Track A, 134.6M in Track B.
+- **Corpus:** rebuilt 2026-12-19. 88.0M words in Track A, 126.2M in Track B.
 - **Models:** LATIN-VII (7.28M parameters) is published. LATIN-LII (52M) is the strongest, and
   research-only.
 - **OCR repair:** works on real scans, modestly. Only practice splits have been run.
 - **Copying, written into LATIN-VII by hand:** works, but the same rule in code works better.
-- **Validation text leaked into training.** LATIN-LII's real score is 23.4, not 21.3. The split is
-  fixed in code and takes effect at the next rebuild, which has consequences: read the next two
-  sections first.
+- **Validation text leaked into training** in every model so far. LATIN-LII's real score is 23.4,
+  not 21.3. The corpus is now clean; the models are not retrained yet. Read the next two sections
+  first.
 
 ## The validation leak
 
@@ -27,15 +27,15 @@ another as an anonymous chapter. `build.py` now compares the text as well, and k
 validation any author whose name may be a variant of another's.
 
 **Verbatim** is the share of validation text whose 12-word runs also occur in training. **In leaking
-records** is the share of validation words in records where that exceeds 5%. "New" is a test rebuild
-from the same sources; the corpus in `data/` is still the old one.
+records** is the share of validation words in records where that exceeds 5%. Old is the build of
+2026-08-27, new is 2026-12-19.
 
 | corpus | verbatim, old ↓ | verbatim, new ↓ | in leaking records, old ↓ | in leaking records, new ↓ |
 |---|---:|---:|---:|---:|
-| `corpus` | 14.55% | 1.57% | 60.6% | 3.6% |
-| `classical` | 2.84% | 0.01% | 4.3% | 0.0% |
-| `corpus-b` | 13.34% | 1.02% | 47.8% | 1.3% |
-| `classical-b` | 9.87% | 0.03% | 26.4% | 0.0% |
+| `corpus` | 14.55% | 1.28% | 60.6% | 0.9% |
+| `classical` | 2.84% | 0.09% | 4.3% | 0.0% |
+| `corpus-b` | 13.34% | 1.18% | 47.8% | 2.5% |
+| `classical-b` | 9.87% | 0.04% | 26.4% | 0.0% |
 
 The limit applies to an author's work as a whole, so single records can still exceed it. One person
 under two unrelated names ("Vergilius" and "Maro") would also slip through if the texts differ.
@@ -60,46 +60,40 @@ Still quoting the old figures: the website, `docs/explainer.html`, and the model
 Face, which says no validation author appears in training. The cards in `docs/modelcards/` are
 corrected.
 
-## Before you rebuild
+## The rebuild of 2026-12-19
 
-`pipeline.py --status` reports **all nine stages stale**, so a plain `python src/pipeline.py`
-refetches and rebuilds everything. The code is ready for it: a full rebuild from the sources already
-on disk was tested in a separate copy on 2026-12-19 and takes about 25 minutes. But it:
+The corpus, the 4k vocabulary and the floors are new. The previous build is kept in
+`data/archive/2026-08-27/` (interim, processed and reports; not in git).
 
-- **changes which texts are held out.** Today's models trained on some of the new validation text,
-  so they cannot be scored on it. Comparable numbers need retraining: 3 hours for LATIN-VII, 74 for
-  LATIN-LII;
-- retrains the 4k vocabulary. Old ones are archived by content, so existing models still load;
-- moves every floor, so no current model's "× floor" survives. In the test rebuild: `corpus` 180.6 →
-  189.7, `classical` 185.7 → 176.6, `corpus-b` 185.9 → 185.6;
-- replaces the held-out text that OCR Tier 1 was drawn from. Tier 1 should then be rebuilt and
-  re-locked, which also removes its leak.
-
-Keep a copy of `data/processed/` if the current models still need to be scored. The pipeline
-recomputes the floors for `corpus` and `classical` only; run
-`python src/evaluate.py --baselines --corpus corpus-b` for Track B.
+- **No existing model can be scored on the new split.** They trained on some of what it holds out,
+  and through another vocabulary. Score them against the archived build. Comparable numbers need
+  retraining: about 3 hours for LATIN-VII, 70 for LATIN-LII.
+- **The corpus is 7% smaller in Track A and 6% in Track B, and what went is repetition.** Dedup used
+  to estimate how much of a short text sits inside a long one, and beside a much longer text the
+  estimate is noise. It now measures it. That rescued 56 Track A texts (176,456 words) dropped on
+  chance matches, such as an ode of Horace "in" Erasmus' *Adagia*, and caught 1,149 second editions
+  (7.1M words) it had missed: Justinian, the letters of Jerome and Augustine, Plautus. At most about
+  35,000 of those words are in passages the kept copy lacks. `dedupe.py --verify` now finds nothing
+  below its floor; before, it flagged 107 marks.
+- **OCR Tier 1 was drawn from the old held-out text**, some of which is now in training. Rebuild and
+  re-lock it before the next OCR run, which also removes its leak.
+- The pipeline recomputes the floors for `corpus` and `classical` only. Track B needs
+  `python src/evaluate.py --baselines --corpus corpus-b`.
+- It used the sources already on disk (`--skip-fetch`), so `pipeline.py --status` still calls `fetch`
+  stale. Add `--skip-fetch` unless you want to download them again.
 
 ## Open bugs
 
-**Fixed in code, waiting for the rebuild:** Caesar in both splits, and the wider leak above; 16
-colliding record ids; about 310 editorial datelines (`Scr. Romae…`) above Cicero's letters in the
-Latin Library and Vicifons copies; one Italian workspace page in Vicifons.
-
-**Still open:**
-
-1. **Dedup wrongly drops some short texts.** With the ids fixed, `dedupe.py --verify` flags 23 marks
-   in Track A (8,273 words) and 84 in Track B (49,320 words) below its 15% floor. The ones inspected
-   are short texts matched to a huge one, such as an ode of Horace to Erasmus' *Adagia*.
-2. **`train.py` saves the latest checkpoint, not the best.**
+1. **`train.py` saves the latest checkpoint, not the best.**
 
 ## Next steps
 
-1. Decide when to rebuild, then retrain LATIN-VII on the clean split and correct the public figures.
+1. Train on the clean split: LATIN-VII again, then a larger LATIN-LII. Correct the public figures.
 2. OCR: settle the harm-limit decision below, rebuild Tier 1, re-tune, and run the test splits once.
 3. OCR for the corpus: build a **quality gate** that estimates a page's error rate without a
    transcription, and **size the harvest**: how much new, recent-enough Latin archive.org holds.
 4. Re-run the chat fine-tune on a better base. Only `latin-2-chat` exists, on the 15.9M model;
-   re-mine `dialogue.py` after the rebuild.
+   re-mine `dialogue.py` from the new corpus first.
 5. Run the disjoint-phase ablation: leave classical text out of phase 1, to separate transfer from
    extra passes over the same text.
 6. Probe syntax with the UD Latin treebanks. They are declared as `eval`; keep them out of training.
@@ -121,27 +115,27 @@ Latin Library and Vicifons copies; one Italian workspace page in Vicifons.
 
 ## Corpus
 
-From `data/processed/*.summary.json` and `token-growth.json`. Regenerate those rather than editing
-here.
+From `data/processed/*.summary.json` and `reports/baselines-*.json`. Regenerate those rather than
+editing here.
 
 | corpus | records | words | training tokens | bigram floor (perplexity) |
 |---|---:|---:|---:|---:|
-| `corpus` (Track A) | 10,782 | 94,923,570 | 183,251,246 | 180.6 |
-| `classical` (Track A) | 261 | 5,055,913 | 10,671,431 | 185.7 |
-| `corpus-b` (Track B) | 11,706 | 134,566,581 | 263,542,144 | 185.9 |
-| `classical-b` (Track B) | 278 | 5,691,906 | 11,958,293 | – |
+| `corpus` (Track A) | 9,687 | 87,954,940 | 169,580,971 | 198.4 |
+| `classical` (Track A) | 211 | 4,728,242 | 10,022,257 | 161.9 |
+| `corpus-b` (Track B) | 10,442 | 126,152,298 | 247,330,233 | 190.6 |
+| `classical-b` (Track B) | 220 | 5,305,813 | – | – |
 
 | period | Track A words | share | Track B words | share |
 |---|---:|---:|---:|---:|
-| CLASSICAL | 5,055,913 | 5.3% | 5,691,906 | 4.2% |
-| LATE | 28,040,177 | 29.5% | 29,036,865 | 21.6% |
-| MEDIEVAL | 21,400,056 | 22.5% | 42,926,912 | 31.9% |
-| NEOLATIN | 938,868 | 1.0% | 20,555,831 | 15.3% |
-| UNASSIGNED | 39,488,556 | 41.6% | 36,355,067 | 27.0% |
+| CLASSICAL | 4,728,242 | 5.4% | 5,305,813 | 4.2% |
+| LATE | 26,176,276 | 29.8% | 26,323,147 | 20.9% |
+| MEDIEVAL | 21,225,165 | 24.1% | 42,461,987 | 33.7% |
+| NEOLATIN | 938,868 | 1.1% | 20,512,112 | 16.3% |
+| UNASSIGNED | 34,886,389 | 39.7% | 31,549,239 | 25.0% |
 
-Track A text is 87.4% transcribed, 6.6% OCR-derived (CSEL) and 6.0% unknown (the Latin Library
+Track A text is 89.0% transcribed, 7.0% OCR-derived (CSEL) and 4.0% unknown (the Latin Library
 and Tesserae).
-Dedup removed 35.8M words, 27.4% of what was extracted.
+Dedup removed 42.8M words, 32.7% of what was extracted.
 
 ### Sources
 
@@ -165,7 +159,7 @@ whatever their headline size.
 within one corpus build, and these are the figures as reported, before
 [the correction](#the-validation-leak).
 
-**Comparable to the current floors**
+**On the corpus build of 2026-08-27** (× floor is against that build's floors)
 
 | run | params | trained on | epochs | perplexity ↓ | × floor ↑ | memorised ↓ |
 |---|---:|---|---:|---:|---:|---:|
@@ -174,7 +168,7 @@ within one corpus build, and these are the figures as reported, before
 | latin-lii-fim (gap-filling, for OCR) | 52.07M | corpus-b | +0.2 | 21.4 | 8.69 | – |
 | latin-lii-romanitas (abandoned) | 52.07M | classical | +2.0 | 30.2 | 6.15 | – |
 
-**Older corpus builds, not comparable with those or across builds**
+**Older builds, not comparable with those or across builds**
 
 | run | params | trained on | perplexity ↓ |
 |---|---:|---|---:|
@@ -343,4 +337,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-09-17 | Demos and website merged; OCR benchmark defined |
 | 2026-09-24 | OCR repair measured on real scans and on archive.org's text |
 | 2026-11-03 | Copy circuit written into LATIN-VII and tested |
-| 2026-12-19 | Validation leak found, measured and fixed in code |
+| 2026-12-19 | Validation leak and dedup errors found and fixed; corpus rebuilt |

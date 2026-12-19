@@ -3,167 +3,162 @@
     "by": {
       "form": {
         "PROSE": {
-          "documents": 118,
-          "perplexity": 185.26830596301227,
-          "tokens": 3643236
+          "documents": 122,
+          "perplexity": 202.10906360292347,
+          "tokens": 3439167
         },
         "UNKNOWN": {
-          "documents": 201,
-          "perplexity": 177.8399868818844,
-          "tokens": 5668917
+          "documents": 266,
+          "perplexity": 197.88452472298687,
+          "tokens": 5279809
         },
         "VERSE": {
-          "documents": 8,
-          "perplexity": 177.55119638399142,
-          "tokens": 256924
+          "documents": 20,
+          "perplexity": 181.26286663315128,
+          "tokens": 528374
         }
       },
       "genre": {
-        "APOLOGETIC": {
-          "documents": 3,
-          "perplexity": 187.72695238529764,
-          "tokens": 13445
-        },
         "BIOGRAPHY": {
-          "documents": 17,
-          "perplexity": 192.42339056206282,
-          "tokens": 365858
+          "documents": 22,
+          "perplexity": 199.69702878027638,
+          "tokens": 273738
         },
         "COMMENTARY": {
-          "documents": 18,
-          "perplexity": 174.18889040612274,
-          "tokens": 591423
+          "documents": 6,
+          "perplexity": 166.54649293593548,
+          "tokens": 387411
+        },
+        "DIDACTIC": {
+          "documents": 3,
+          "perplexity": 182.76926644890864,
+          "tokens": 140130
+        },
+        "DRAMA": {
+          "documents": 1,
+          "perplexity": 190.62579995634016,
+          "tokens": 7071
+        },
+        "ELEGY": {
+          "documents": 2,
+          "perplexity": 181.59085755625935,
+          "tokens": 93293
         },
         "EPIC": {
           "documents": 1,
-          "perplexity": 188.6644618709405,
-          "tokens": 87999
+          "perplexity": 173.47649316902363,
+          "tokens": 49701
         },
         "EPISTOLOGRAPHY": {
-          "documents": 20,
-          "perplexity": 175.38157513725685,
-          "tokens": 478937
+          "documents": 17,
+          "perplexity": 203.85867657125468,
+          "tokens": 453723
         },
         "GEOGRAPHY": {
           "documents": 1,
-          "perplexity": 176.0039172200844,
-          "tokens": 28212
+          "perplexity": 191.174005902733,
+          "tokens": 10099
         },
         "GRAMMAR": {
-          "documents": 2,
-          "perplexity": 199.96834089520405,
-          "tokens": 14601
-        },
-        "HAGIOGRAPHY": {
-          "documents": 2,
-          "perplexity": 200.41842950023323,
-          "tokens": 8935
+          "documents": 5,
+          "perplexity": 217.1770182214499,
+          "tokens": 250456
         },
         "HISTORY": {
-          "documents": 11,
-          "perplexity": 209.3322851390472,
-          "tokens": 286064
+          "documents": 32,
+          "perplexity": 218.17420277348748,
+          "tokens": 876611
         },
         "HOMILETIC": {
-          "documents": 6,
-          "perplexity": 166.83834882337365,
-          "tokens": 542013
+          "documents": 12,
+          "perplexity": 171.5251479785513,
+          "tokens": 471255
         },
         "LYRIC": {
-          "documents": 3,
-          "perplexity": 174.03229756866972,
-          "tokens": 46464
+          "documents": 7,
+          "perplexity": 180.46044292079165,
+          "tokens": 83484
         },
         "MEDICINE": {
-          "documents": 8,
-          "perplexity": 238.19255664218605,
-          "tokens": 79064
-        },
-        "MISCELLANY": {
-          "documents": 2,
-          "perplexity": 261.043486545127,
-          "tokens": 46946
+          "documents": 6,
+          "perplexity": 252.50917385320685,
+          "tokens": 337398
         },
         "ORATORY": {
           "documents": 2,
-          "perplexity": 181.1397876236466,
-          "tokens": 24271
+          "perplexity": 203.0893414062574,
+          "tokens": 38267
         },
         "SATIRE": {
-          "documents": 4,
-          "perplexity": 171.26772403541716,
-          "tokens": 122461
+          "documents": 6,
+          "perplexity": 182.28284581732802,
+          "tokens": 154695
         },
         "SCHOLARSHIP": {
-          "documents": 8,
-          "perplexity": 234.71909476370422,
-          "tokens": 104735
-        },
-        "TECHNICAL": {
-          "documents": 3,
-          "perplexity": 220.43042311669421,
-          "tokens": 426167
+          "documents": 10,
+          "perplexity": 237.70475367572928,
+          "tokens": 111403
         },
         "THEOLOGY": {
-          "documents": 15,
-          "perplexity": 167.4221911974752,
-          "tokens": 632565
+          "documents": 9,
+          "perplexity": 180.24442850826054,
+          "tokens": 228806
         },
         "UNKNOWN": {
-          "documents": 201,
-          "perplexity": 177.8399868818844,
-          "tokens": 5668917
+          "documents": 266,
+          "perplexity": 197.88452472298687,
+          "tokens": 5279809
         }
       },
       "period": {
         "CLASSICAL": {
-          "documents": 16,
-          "perplexity": 209.9060281497973,
-          "tokens": 531436
+          "documents": 17,
+          "perplexity": 199.49045731106693,
+          "tokens": 524163
         },
         "LATE": {
-          "documents": 96,
-          "perplexity": 181.86509628679613,
-          "tokens": 2783338
+          "documents": 84,
+          "perplexity": 193.4949680765573,
+          "tokens": 2689271
         },
         "MEDIEVAL": {
-          "documents": 82,
-          "perplexity": 172.75663400885227,
-          "tokens": 2219813
+          "documents": 98,
+          "perplexity": 185.98426866497516,
+          "tokens": 2257826
         },
         "NEOLATIN": {
-          "documents": 8,
-          "perplexity": 234.71909476370422,
-          "tokens": 104735
+          "documents": 10,
+          "perplexity": 237.70475367572928,
+          "tokens": 111403
         },
         "UNKNOWN": {
-          "documents": 125,
-          "perplexity": 179.36636279272264,
-          "tokens": 3929755
+          "documents": 199,
+          "perplexity": 209.09765779064236,
+          "tokens": 3664687
         }
       }
     },
     "lambda_bigram": 0.7,
     "model": "interpolated-bigram",
-    "overall_perplexity": 180.6245148548252,
-    "train_tokens": 183251246,
+    "overall_perplexity": 198.44793307907582,
+    "train_tokens": 169580971,
     "vocab": 4000
   },
   "corpus": {
     "group_by": "author",
     "period_filter": null,
-    "records": 10782,
+    "records": 9687,
     "seed": 20260815,
     "track": "A",
-    "train_words": 90181893,
-    "validation_words": 4741677,
-    "words": 94923570
+    "train_words": 83572422,
+    "validation_words": 4382518,
+    "words": 87954940
   },
   "corpus_name": "corpus",
-  "generated": "2026-08-27T03:01:44+00:00",
+  "generated": "2026-12-19T12:16:44+00:00",
   "schema_version": 1,
   "tokenizer": {
-    "sha256": "f64b7246a477af75",
+    "sha256": "0747bfe6b8a9cdcb",
     "vocab": 4000
   }
 }

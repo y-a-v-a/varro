@@ -3,70 +3,80 @@
     "by": {
       "form": {
         "PROSE": {
-          "documents": 9,
-          "perplexity": 216.96737679925366,
-          "tokens": 332454
+          "documents": 7,
+          "perplexity": 171.3692265295191,
+          "tokens": 123941
+        },
+        "PROSIMETRUM": {
+          "documents": 1,
+          "perplexity": 199.86394123786462,
+          "tokens": 72225
         },
         "UNKNOWN": {
           "documents": 1,
-          "perplexity": 143.2915344470678,
-          "tokens": 22546
+          "perplexity": 184.18945593116248,
+          "tokens": 57391
         },
         "VERSE": {
-          "documents": 12,
-          "perplexity": 148.52775345937846,
-          "tokens": 205886
+          "documents": 10,
+          "perplexity": 146.4073540342905,
+          "tokens": 293677
         }
       },
       "genre": {
-        "COMMENTARY": {
+        "DIDACTIC": {
+          "documents": 3,
+          "perplexity": 152.04385501009708,
+          "tokens": 140130
+        },
+        "ELEGY": {
           "documents": 1,
-          "perplexity": 288.8112356916372,
-          "tokens": 82801
+          "perplexity": 132.2198946718091,
+          "tokens": 30670
         },
         "EPISTOLOGRAPHY": {
           "documents": 1,
-          "perplexity": 145.48664678190187,
-          "tokens": 24462
+          "perplexity": 145.4817509776426,
+          "tokens": 24531
         },
         "HISTORY": {
           "documents": 6,
-          "perplexity": 181.16606598436368,
-          "tokens": 98940
+          "perplexity": 178.43658134312986,
+          "tokens": 99410
         },
         "LYRIC": {
           "documents": 4,
-          "perplexity": 136.8787769372849,
-          "tokens": 78993
+          "perplexity": 136.69376081289505,
+          "tokens": 79352
+        },
+        "NOVEL": {
+          "documents": 1,
+          "perplexity": 199.86394123786462,
+          "tokens": 72225
         },
         "SATIRE": {
-          "documents": 8,
-          "perplexity": 156.27489212098644,
-          "tokens": 126893
-        },
-        "TECHNICAL": {
-          "documents": 1,
-          "perplexity": 223.83706937442997,
-          "tokens": 126251
+          "documents": 2,
+          "perplexity": 157.86683909032155,
+          "tokens": 43525
         },
         "UNKNOWN": {
           "documents": 1,
-          "perplexity": 143.2915344470678,
-          "tokens": 22546
+          "perplexity": 184.18945593116248,
+          "tokens": 57391
         }
       },
       "period": {
         "CLASSICAL": {
-          "documents": 22,
-          "perplexity": 185.6678113965847,
-          "tokens": 560886
+          "documents": 19,
+          "perplexity": 161.93627827818247,
+          "tokens": 547234
         }
       }
     },
     "lambda_bigram": 0.7,
     "model": "interpolated-bigram",
-    "overall_perplexity": 185.6678113965847,
-    "train_tokens": 10671431,
+    "overall_perplexity": 161.93627827818247,
+    "train_tokens": 10022257,
     "vocab": 4000
   },
   "corpus": {
@@ -74,18 +84,18 @@
     "period_filter": [
       "CLASSICAL"
     ],
-    "records": 261,
+    "records": 211,
     "seed": 20260815,
     "track": "A",
-    "train_words": 4805330,
-    "validation_words": 250583,
-    "words": 5055913
+    "train_words": 4492783,
+    "validation_words": 235459,
+    "words": 4728242
   },
   "corpus_name": "classical",
-  "generated": "2026-08-27T03:02:06+00:00",
+  "generated": "2026-12-19T12:17:00+00:00",
   "schema_version": 1,
   "tokenizer": {
-    "sha256": "f64b7246a477af75",
+    "sha256": "0747bfe6b8a9cdcb",
     "vocab": 4000
   }
 }
