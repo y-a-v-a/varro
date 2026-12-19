@@ -98,7 +98,7 @@ authors:
   - {aliases: ["Catullus, C. Valerius"], canonical: Catullus, floruit: -55, confidence: high}
   - {aliases: ["Cicero, Marcus Tullius"], canonical: Cicero, floruit: -60, confidence: high}
   - {aliases: ["Quintus Tullius Cicero"], canonical: Quintus Cicero, floruit: -55, confidence: high}
-  - {aliases: ["Julius Caesar"], canonical: Caesar, floruit: -50, confidence: high}
+  - {aliases: ["Julius Caesar", "Caesar", "Gaius Iulius Caesar"], canonical: Caesar, floruit: -50, confidence: high}
   - {aliases: ["Pseudo-Caesar"], canonical: Ps.-Caesar, floruit: -45, confidence: medium,
      note: "Bellum Alexandrinum / Africum / Hispaniense; Caesarian-period continuators."}
   - {aliases: ["Sallust"], canonical: Sallustius, floruit: -42, confidence: high}

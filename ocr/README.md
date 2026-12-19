@@ -114,7 +114,10 @@ answers is a yes or no: *is repair worth running on text this clean?*
 1. **Held out by author.** Truth comes from `corpus-b.validation.jsonl` — the
    split LATIN-LII never trained on, grouped so no validation author appears
    in training. Restoring a word the model has read measures recall, not
-   repair (`demos/lacuna.py` makes the same point about gaps).
+   repair (`demos/lacuna.py` makes the same point about gaps). **This failed
+   in part for Tier 1:** 96 of 240 dev and 212 of 560 test passages share a
+   12-word run with training, under another author's name or none. See
+   [the correction](../CURRENT_STATE.md#the-validation-leak).
 2. **Truth must be true.** Only `text_provenance: transcribed` records. CSEL
    is machine-corrected OCR; scored against it, a repairer would be marked
    wrong each time it fixed an error the "truth" still carries.

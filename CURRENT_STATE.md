@@ -1,6 +1,6 @@
 # Current state
 
-Where the project stands, what is broken, and what to do next. Condensed 2026-12-18.
+Where the project stands, what is broken, and what to do next. Updated 2026-12-19.
 [`README.md`](README.md) explains how things work.
 
 This file replaced a stack of dated updates, `HANDOVER.md` and `feasibility.md`. Their full text is
@@ -15,45 +15,87 @@ In every table, ↑ means higher is better and ↓ means lower is better.
   research-only.
 - **OCR repair:** works on real scans, modestly. Only practice splits have been run.
 - **Copying, written into LATIN-VII by hand:** works, but the same rule in code works better.
-- **The next corpus rebuild is overdue**, and has consequences. Read the next section first.
+- **Validation text leaked into training.** LATIN-LII's real score is 23.4, not 21.3. The split is
+  fixed in code and takes effect at the next rebuild, which has consequences: read the next two
+  sections first.
+
+## The validation leak
+
+Found 2026-12-19 while fixing the Caesar bug. Validation text is meant to be unseen. Splitting by
+author name did not ensure that, because the same text can sit in one source under its author and in
+another as an anonymous chapter. `build.py` now compares the text as well, and keeps out of
+validation any author whose name may be a variant of another's.
+
+**Verbatim** is the share of validation text whose 12-word runs also occur in training. **In leaking
+records** is the share of validation words in records where that exceeds 5%. "New" is a test rebuild
+from the same sources; the corpus in `data/` is still the old one.
+
+| corpus | verbatim, old ↓ | verbatim, new ↓ | in leaking records, old ↓ | in leaking records, new ↓ |
+|---|---:|---:|---:|---:|
+| `corpus` | 14.55% | 1.57% | 60.6% | 3.6% |
+| `classical` | 2.84% | 0.01% | 4.3% | 0.0% |
+| `corpus-b` | 13.34% | 1.02% | 47.8% | 1.3% |
+| `classical-b` | 9.87% | 0.03% | 26.4% | 0.0% |
+
+The limit applies to an author's work as a whole, so single records can still exceed it. One person
+under two unrelated names ("Vergilius" and "Maro") would also slip through if the texts differ.
+
+**What it did to published figures.** Every model so far was trained and scored on the old split.
+
+| | as reported | on unseen text only |
+|---|---:|---:|
+| LATIN-LII, perplexity ↓ | 21.3 | **23.4** |
+| Track B bigram floor, perplexity | 185.9 | 192.6 |
+| LATIN-LII, × floor ↑ | 8.73 | **about 8.2** |
+| LATIN-VII, perplexity ↓ (Caesar only) | 70.1 | about 2% higher |
+| OCR Tier 1, `fim`: damage repaired ↑ | 68.4% | 65.1% |
+| OCR Tier 1, `fim`: broken per 1,000 ↓ | 1.91 | **2.22, over the limit of 2** |
+
+"Unseen" means validation records sharing at most 5% of their runs with training, and for OCR the
+144 of 240 dev passages sharing none. LATIN-LII's figure comes from 4,849 evenly spaced windows,
+which give 21.3 over the whole split, as published. OCR Tiers 2 and 3 already excluded text shared
+with training.
+
+Still quoting the old figures: the website, `docs/explainer.html`, and the model card on Hugging
+Face, which says no validation author appears in training. The cards in `docs/modelcards/` are
+corrected.
 
 ## Before you rebuild
 
 `pipeline.py --status` reports **all nine stages stale**, so a plain `python src/pipeline.py`
-refetches and rebuilds everything. That is wanted eventually, but it:
+refetches and rebuilds everything. The code is ready for it: a full rebuild from the sources already
+on disk was tested in a separate copy on 2026-12-19 and takes about 25 minutes. But it:
 
+- **changes which texts are held out.** Today's models trained on some of the new validation text,
+  so they cannot be scored on it. Comparable numbers need retraining: 3 hours for LATIN-VII, 74 for
+  LATIN-LII;
 - retrains the 4k vocabulary. Old ones are archived by content, so existing models still load;
-- moves every floor, so no current model's "× floor" survives;
-- may change the held-out text that OCR Tier 1 was drawn from. Its split is locked by hash, so
-  check it afterwards.
+- moves every floor, so no current model's "× floor" survives. In the test rebuild: `corpus` 180.6 →
+  189.7, `classical` 185.7 → 176.6, `corpus-b` 185.9 → 185.6;
+- replaces the held-out text that OCR Tier 1 was drawn from. Tier 1 should then be rebuilt and
+  re-locked, which also removes its leak.
 
-Fix the open bugs below first, so that they land in one rebuild. Then run `dedupe.py --verify` and
-re-measure the baselines.
+Keep a copy of `data/processed/` if the current models still need to be scored. The pipeline
+recomputes the floors for `corpus` and `classical` only; run
+`python src/evaluate.py --baselines --corpus corpus-b` for Track B.
 
 ## Open bugs
 
-1. **Caesar is in both training and validation.** `classical.validation` holds *De Bello Civili* 1,
-   which is also in training under "Julius Caesar". 31% of its 16-token runs are verbatim in
-   training, against at most 0.10% for any other held-out author. It flatters LATIN-VII's published
-   70.1 by about 2% (69.87 without Caesar, 68.41 with, as measured in `weightwriting/`), and makes
-   the model card's "no author in the validation set appears anywhere in training" false. *Not
-   fixed.*
-2. **Record ids collide.** 16 ids cover 32 records in the built Track A corpus; none crosses the
-   train/validation split. This is also why `dedupe.py --verify` reported 130 Track A and 193
-   Track B marks below its 15% floor: it was looking up the wrong keepers. *Fixed in `extract.py`;
-   takes effect at the next extract.*
-3. **Editorial datelines remain.** `Scr. Romae…` headers above Cicero's letters were stripped from
-   Perseus, but about 310 remain in the full corpus through other copies: 283 from the Latin
-   Library, 29 from Vicifons (counted 2026-12-18 with a rough pattern). An earlier model learned to
-   write them. *Not fixed for those sources.*
-4. **Some Wikisource link residue remains** (`w:it:Clemente IU`). 54 matches, the ones inspected
-   all in an Italian user page that is arguably not a Latin text at all. *Not fixed.*
-5. **`train.py` saves the latest checkpoint, not the best.**
+**Fixed in code, waiting for the rebuild:** Caesar in both splits, and the wider leak above; 16
+colliding record ids; about 310 editorial datelines (`Scr. Romae…`) above Cicero's letters in the
+Latin Library and Vicifons copies; one Italian workspace page in Vicifons.
+
+**Still open:**
+
+1. **Dedup wrongly drops some short texts.** With the ids fixed, `dedupe.py --verify` flags 23 marks
+   in Track A (8,273 words) and 84 in Track B (49,320 words) below its 15% floor. The ones inspected
+   are short texts matched to a huge one, such as an ode of Horace to Erasmus' *Adagia*.
+2. **`train.py` saves the latest checkpoint, not the best.**
 
 ## Next steps
 
-1. Fix bugs 1, 3 and 4, then rebuild once.
-2. OCR: settle the harm-limit decision below, re-tune, and run the test splits once.
+1. Decide when to rebuild, then retrain LATIN-VII on the clean split and correct the public figures.
+2. OCR: settle the harm-limit decision below, rebuild Tier 1, re-tune, and run the test splits once.
 3. OCR for the corpus: build a **quality gate** that estimates a page's error rate without a
    transcription, and **size the harvest**: how much new, recent-enough Latin archive.org holds.
 4. Re-run the chat fine-tune on a better base. Only `latin-2-chat` exists, on the 15.9M model;
@@ -120,7 +162,8 @@ whatever their headline size.
 ## Models
 
 `python src/compare.py` is the source; this is a snapshot of 2026-12-18. Perplexity compares only
-within one corpus build.
+within one corpus build, and these are the figures as reported, before
+[the correction](#the-validation-leak).
 
 **Comparable to the current floors**
 
@@ -153,7 +196,8 @@ within one corpus build.
   part of its benefit is extra passes rather than transfer. In the latin-0 → latin-2 ablation, size
   gave about 53% of the gain and the two-phase schedule about 47%.
 - **The models do not recite.** 0 of 3,411 twelve-word windows for LATIN-LII and 0 of 3,476 for
-  LATIN-VII. Genuine unseen Latin scored 6.0% against LATIN-LII's training text. A gap between
+  LATIN-VII. The control, held-out Latin, scored 6.0% against LATIN-LII's training text, but the
+  leak inflated that, so do not read it as the natural rate. A gap between
   training and validation loss is *not* evidence of memorisation.
 
 ## OCR repair
@@ -180,7 +224,9 @@ running them freezes the hypotheses.
 | | lii | 25.0% | 11.6% | 31.9% | 90.7% | 1.26 |
 | | fim | 27.3% | 13.3% | 34.4% | 90.8% | 1.23 |
 
-These are current. **The tables in `ocr/README.md` §1, §2 and §4 predate the rebuilt proposer** and
+Tier 1 is flattered by [the validation leak](#the-validation-leak): on unseen passages `unigram`
+repairs 44.0% (1.67 broken per 1,000), `lii` 64.1% (2.08) and `fim` 65.1% (2.22). The lead over
+counting holds; the harm limit does not. Otherwise these are current. **The tables in `ocr/README.md` §1, §2 and §4 predate the rebuilt proposer** and
 still need updating from here.
 
 **Tier 3, archive.org's own OCR** (728 passages, 25 books): `fim` takes characters wrong from 4.71%
@@ -230,7 +276,7 @@ rule in code **66.69**. Use the rule where code can run, and only when scoring. 
 - **4,000-token vocabulary.** Larger ones memorise whole inflected forms.
 - **Fold `v`→`u` and `j`→`i` in the corpus.** Writing `v` would be a display step, not a corpus
   change.
-- **Hold out whole authors**, not works or lines.
+- **Hold out whole authors**, not works or lines, and compare the text as well as the name.
 - **Mark duplicates, do not delete them.** Only a direct comparison counts: chaining similar texts
   once discarded 12M words.
 - **OCR harm limit of 2 broken words per 1,000**, deliberately strict. Only what it counts is open.
@@ -297,3 +343,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-09-17 | Demos and website merged; OCR benchmark defined |
 | 2026-09-24 | OCR repair measured on real scans and on archive.org's text |
 | 2026-11-03 | Copy circuit written into LATIN-VII and tested |
+| 2026-12-19 | Validation leak found, measured and fixed in code |

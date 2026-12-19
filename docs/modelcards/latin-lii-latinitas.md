@@ -126,9 +126,12 @@ it does not excuse crediting anyone.
 
 ## Evaluation
 
-Validation is held out by **whole author** — no author in the validation set
-appears anywhere in training — because a work-level split would measure
-interpolation to an unseen text by a thoroughly familiar writer.
+Validation is held out by **whole author**, because a work-level split would
+measure interpolation to an unseen text by a thoroughly familiar writer. **That
+split leaked:** 48% of validation words are in records that share more than 5%
+of their text with training, mostly anonymous Wikisource chapters of works
+another source holds whole. On the records that do not, perplexity is 23.4
+rather than the 21.3 measured over the whole split.
 
 **Perplexity.** ${ppl} on the held-out split, against an interpolated-bigram
 baseline of ${floor} trained and evaluated on the identical split — ${ratio}×

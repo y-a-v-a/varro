@@ -126,9 +126,11 @@ this model is deliberately sized just under that ceiling.
 
 ## Evaluation
 
-Validation is held out by **whole author** — no author in the validation set
-appears anywhere in training — because a work-level split would measure
-interpolation to an unseen text by a thoroughly familiar writer.
+Validation is held out by **whole author**, because a work-level split would
+measure interpolation to an unseen text by a thoroughly familiar writer. **One
+author slipped through:** book 1 of Caesar's *De Bello Civili* is in validation
+as "Caesar" while his works are in training as "Julius Caesar". It flatters the
+perplexity below by about 2%.
 
 **Perplexity.** ${ppl} on the held-out split, against an interpolated-bigram
 baseline of ${floor} trained and evaluated on the identical split. The floor

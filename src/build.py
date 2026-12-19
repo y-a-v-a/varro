@@ -12,6 +12,15 @@ HELD-OUT SPLIT
     rather than generalisation to unseen text. Whole works also let perplexity
     be read per author, which is the interesting number for this project.
 
+    Names are not enough. Wikisource holds the *Naturalis Historia* as anonymous
+    chapters while Perseus holds it whole under Pliny, so a chapter could be
+    held out with its text still in training. On the 2026-08-27 build 60% of
+    validation words were in records sharing more than 5% of their 12-word runs
+    with training. So the text itself is compared, and anything that also occurs
+    elsewhere is not eligible to be held out. See verbatim_overlap. Nor is an
+    author whose name another source may have given differently; see
+    uncertain_names.
+
     Works are chosen deterministically, stratified by period so the held-out set
     is not accidentally all late-antique prose, and capped in size so a single
     long work cannot consume the budget.
@@ -33,11 +42,14 @@ Usage:
 import argparse
 import json
 import random
+import re
 import sys
+from array import array
 from collections import Counter, defaultdict
 from hashlib import blake2b
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import AbstractSet, Any, Dict, List, Tuple
+from zlib import crc32
 
 ROOT = Path(__file__).resolve().parent.parent
 INTERIM = ROOT / "data" / "interim"
@@ -47,6 +59,15 @@ PROCESSED = ROOT / "data" / "processed"
 # split cannot come down to one outlier (Livy alone is 515k words).
 MAX_VAL_SHARE = 0.25
 SEED = 20260815
+
+# A group sharing more than this much of its text with the rest of the corpus
+# may not be held out. Not zero: scripture, liturgy and legal formula recur in
+# Latin that really is unseen.
+MAX_VERBATIM = 0.05
+# Twelve words, the length evaluate.py calls memorised. One run in sixteen is
+# compared, chosen by content so that two copies of a text pick the same ones.
+RUN_WORDS = 12
+RUN_SAMPLE = 16
 
 # Licence tiers each track may contain. Mirrors fetch.py's TRACKS; duplicated
 # deliberately so a build cannot succeed just because a fetch happened to.
@@ -177,8 +198,99 @@ def load() -> List[Dict[str, Any]]:
     return records
 
 
+def group_key(rec: Dict[str, Any], group_by: str = "author") -> str:
+    """What must stay on one side of the split together.
+
+    An anonymous record has no author to group by, but its id can still say it
+    is a chapter: "vicifons/De_gubernatione_Dei/II" belongs with the other
+    books of the same work, not alone.
+    """
+    if group_by != "author":
+        return rec["id"]
+    author = rec.get("author_canonical") or rec.get("author")
+    if author:
+        return author.strip().lower()
+    return "~anon~" + "/".join(rec["id"].split("/")[:2])
+
+
+PSEUDO = {"ps", "pseudo"}
+
+
+def name_words(name: str) -> AbstractSet[str]:
+    """The words of a name, with u/v and i/j folded as everywhere else."""
+    return frozenset(re.findall(r"\w+", name.lower().replace("v", "u").replace("j", "i")))
+
+
+def uncertain_names(records: List[Dict[str, Any]]) -> set:
+    """Author groups that may be the same person as another group.
+
+    "Petrarca" and "Francesco Petrarca", "Coluccio Salutati" and "Salutati,
+    Coluccio": one name's words contain the other's. Whether they are one
+    person takes a human to say, with an alias in authorities.yaml. Until then
+    neither may be held out. Two different people (Cicero and his brother
+    Quintus) stay ineligible too: nothing is merged and no date changes, so
+    being wrong costs a little eligible text and nothing else.
+
+    "Gregorius I" and "Gregorius II" do not match, since each has a word the
+    other lacks. Ps.-X is not X, so a pseudonymous name is compared only with
+    other pseudonymous names.
+    """
+    names = {group_key(r): name_words(group_key(r)) for r in records
+             if r.get("author_canonical") or r.get("author")}
+    uncertain = set()
+    keys = sorted(names)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            x, y = names[a], names[b]
+            if x and y and (x <= y or y <= x) and bool(x & PSEUDO) == bool(y & PSEUDO):
+                uncertain.update((a, b))
+    return uncertain
+
+
+def sampled_runs(text: str) -> List[int]:
+    """Hashes of a fixed sample of the 12-word runs in a text.
+
+    Which runs are sampled depends only on their own first two words, so the
+    same passage yields the same sample wherever it occurs. crc32 and blake2b
+    rather than hash(), which is randomised per process and would make the
+    split differ between two runs of the same build.
+    """
+    words = re.findall(r"\w+", text.lower())
+    codes: Dict[str, int] = {}
+    for word in words:
+        if word not in codes:
+            codes[word] = crc32(word.encode())
+    coded = [codes[w] for w in words]
+    runs = []
+    for i in range(len(words) - RUN_WORDS + 1):
+        if (coded[i] * 31 + coded[i + 1]) % RUN_SAMPLE == 0:
+            run = " ".join(words[i:i + RUN_WORDS]).encode()
+            runs.append(int.from_bytes(blake2b(run, digest_size=8).digest(), "big"))
+    return runs
+
+
+def verbatim_overlap(records: List[Dict[str, Any]],
+                     group_by: str = "author") -> Dict[str, float]:
+    """For each group, the share of its text that also occurs in another group."""
+    SHARED = -1
+    numbers: Dict[str, int] = {}
+    owner: Dict[int, int] = {}
+    runs_of: Dict[str, array] = {}
+    for rec in records:
+        key = group_key(rec, group_by)
+        number = numbers.setdefault(key, len(numbers))
+        runs = runs_of.setdefault(key, array("Q"))
+        for run in sampled_runs(rec["text"]):
+            runs.append(run)
+            if owner.setdefault(run, number) != number:
+                owner[run] = SHARED
+    return {key: (sum(owner[run] == SHARED for run in runs) / len(runs) if runs else 0.0)
+            for key, runs in runs_of.items()}
+
+
 def choose_validation(records: List[Dict[str, Any]], fraction: float,
-                      group_by: str = "author") -> set:
+                      group_by: str = "author",
+                      ineligible: AbstractSet[str] = frozenset()) -> set:
     """Hold out validation, stratified by period, grouped so nothing leaks.
 
     Whole works are not a strong enough unit. Holding out one work by Augustine
@@ -191,23 +303,23 @@ def choose_validation(records: List[Dict[str, Any]], fraction: float,
     Grouping by author closes that. `--group-by work` restores the old behaviour
     for a cheaper, more optimistic loss signal; the two answer different
     questions and it is worth reporting both.
+
+    `ineligible` names groups that must stay in training: those whose text, or
+    possibly whose author, also occurs elsewhere under another name.
     """
     total = sum(r["n_words"] for r in records)
     budget = total * fraction
 
-    def key(rec: Dict[str, Any]) -> str:
-        if group_by == "author":
-            return (rec.get("author") or f"~anon~{rec['id']}").strip().lower()
-        return rec["id"]
-
     groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for rec in records:
-        groups[key(rec)].append(rec)
+        groups[group_key(rec, group_by)].append(rec)
 
     # A group belongs to whichever period holds most of its words, so an author
     # is never split across strata either.
     by_period: Dict[str, List[List[Dict[str, Any]]]] = defaultdict(list)
     for members in groups.values():
+        # Still counted: a stratum's budget is its share of the whole corpus,
+        # not of what happens to be eligible.
         weights: Counter = Counter()
         for rec in members:
             weights[rec.get("period") or "UNASSIGNED"] += rec["n_words"]
@@ -220,7 +332,8 @@ def choose_validation(records: List[Dict[str, Any]], fraction: float,
         share = budget * period_words / total
         cap = max(share * MAX_VAL_SHARE, 2000)
         eligible = [g for g in group_list
-                    if 2000 <= sum(r["n_words"] for r in g) <= cap]
+                    if 2000 <= sum(r["n_words"] for r in g) <= cap
+                    and group_key(g[0], group_by) not in ineligible]
         rng.shuffle(eligible)
         used = 0.0
         for members in eligible:
@@ -312,7 +425,11 @@ def main() -> int:
     if not kept:
         sys.exit("nothing left after apportioning")
 
-    val_ids = choose_validation(kept, args.val_fraction, args.group_by)
+    overlap = verbatim_overlap(kept, args.group_by)
+    copied = {key for key, share in overlap.items() if share > MAX_VERBATIM}
+    uncertain = uncertain_names(kept) if args.group_by == "author" else set()
+    ineligible = copied | uncertain
+    val_ids = choose_validation(kept, args.val_fraction, args.group_by, ineligible)
     train = [r for r in kept if r["id"] not in val_ids]
     val = [r for r in kept if r["id"] in val_ids]
 
@@ -342,15 +459,25 @@ def main() -> int:
     # None is not an author. Counting it as one made an all-anonymous corpus
     # look 61% leaked when named-author leakage was actually zero — a metric
     # that cries wolf stops being read.
-    named_train = {r.get("author") for r in train if r.get("author")}
-    shared = {r.get("author") for r in val if r.get("author")} & named_train
-    leaked = sum(r["n_words"] for r in val if r.get("author") in shared)
+    def name(rec: Dict[str, Any]) -> Any:
+        return rec.get("author_canonical") or rec.get("author")
+
+    shared = {name(r) for r in val if name(r)} & {name(r) for r in train if name(r)}
+    leaked = sum(r["n_words"] for r in val if name(r) in shared)
     anonymous = sum(r["n_words"] for r in val if not r.get("author"))
+    # An upper bound: text shared with another held-out group counts too.
+    verbatim = (sum(r["n_words"] * overlap[group_key(r, args.group_by)] for r in val) / vw
+                if vw else 0.0)
     if vw:
         print(f"  author overlap {len(shared)} named author(s), {leaked:,} "
               f"validation words ({100 * leaked / vw:.1f}%)")
         print(f"  anonymous      {anonymous:,} validation words "
-              f"({100 * anonymous / vw:.1f}%) — each held out as its own group")
+              f"({100 * anonymous / vw:.1f}%) — each work held out as its own group")
+        print(f"  verbatim text  {100 * verbatim:.2f}% of validation also occurs "
+              f"elsewhere")
+        print(f"  kept in train  {len(copied):,} group(s) over "
+              f"{100 * MAX_VERBATIM:.0f}% verbatim, {len(uncertain):,} with a name "
+              f"that may be another's")
     if args.period:
         print(f"  period filter  {', '.join(args.period)}")
     print("\nexcluded:")
@@ -401,6 +528,10 @@ def main() -> int:
         "sources": dict(Counter(r.get("source") for r in kept)),
         "seed": SEED,
         "group_by": args.group_by,
+        # Recorded, not only printed: the leak this measures went unnoticed
+        # for months because no artifact held the number.
+        "validation_verbatim_share": round(verbatim, 5),
+        "max_verbatim": MAX_VERBATIM,
     }
     path = PROCESSED / f"{args.name}.summary.json"
     with path.open("w", encoding="utf-8") as fh:
