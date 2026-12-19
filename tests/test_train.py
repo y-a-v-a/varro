@@ -524,3 +524,55 @@ def test_the_refusal_happens_before_any_weights_are_touched(checkpoints):
         train.load_checkpoint("latin-xxv", model, Recorder(),
                               {"vocab": 4000, "sha256": "deadbeefdeadbeef"})
     assert model.loaded is None
+
+
+# --- precision --------------------------------------------------------------
+
+def tiny_step(precision):
+    """One optimizer step on a tiny model: (loss, gradients, model)."""
+    mx, nn = train.mx, train.nn
+    mx.random.seed(0)
+    model = train.GPT(50, 32, 2, 2, 16)
+    x = mx.random.randint(0, 50, (2, 17))
+    loss, grads = nn.value_and_grad(model, train.loss_at(precision))(model, x[:, :-1], x[:, 1:])
+    optimizer = train.optim.AdamW(learning_rate=1e-5)
+    optimizer.update(model, grads)
+    mx.eval(model.parameters(), optimizer.state, loss, grads)
+    return loss.item(), grads, model
+
+
+def test_half_precision_computes_in_bfloat16(monkeypatch):
+    seen = []
+    plain = train.loss_fn
+    monkeypatch.setattr(train, "loss_fn", lambda m, x, y: (
+        seen.append(m.embed.weight.dtype), plain(m, x, y))[1])
+    tiny_step("bfloat16")
+    tiny_step("float32")
+    assert seen == [train.mx.bfloat16, train.mx.float32]
+
+
+def test_half_precision_leaves_weights_and_gradients_in_float32():
+    _, grads, model = tiny_step("bfloat16")
+    for tree in (grads, model.parameters()):
+        assert {v.dtype for _, v in train.tree_flatten(tree)} == {train.mx.float32}
+
+
+def test_half_precision_takes_nearly_the_same_step():
+    mx = train.mx
+    full_loss, full, _ = tiny_step("float32")
+    half_loss, half, _ = tiny_step("bfloat16")
+    assert abs(full_loss - half_loss) < 0.02
+    a, b = (mx.concatenate([v.reshape(-1) for _, v in train.tree_flatten(g)])
+            for g in (full, half))
+    cosine = (a * b).sum() / (mx.linalg.norm(a) * mx.linalg.norm(b))
+    assert cosine.item() > 0.999
+
+
+def test_a_small_step_still_moves_the_weights():
+    """The reason the weights are not bfloat16: a late, small step would vanish."""
+    mx = train.mx
+    mx.random.seed(0)
+    before = train.GPT(50, 32, 2, 2, 16).ln_f.weight      # all ones
+    _, _, model = tiny_step("bfloat16")
+    assert mx.any(model.ln_f.weight != before).item()
+    assert mx.all(model.ln_f.weight.astype(mx.bfloat16) == before).item()

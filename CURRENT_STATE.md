@@ -89,6 +89,12 @@ The corpus, the 4k vocabulary and the floors are new. The previous build is kept
 ## Next steps
 
 1. Train on the clean split: LATIN-VII again, then a larger LATIN-LII. Correct the public figures.
+   104M parameters (dim 832, 12 layers, 13 heads) fit on the 16 GB M2. With `--precision bfloat16`,
+   4 passes over `corpus-b` take about 105 hours plus evaluation, against 128 in 32-bit. Two limits:
+   - The 16-bit test covered 2,000 steps, under 1% of that run (241,500 steps). Its loss was 0.0035
+     higher at the end, with one seed, so whether the gap grows over a full run is untested.
+   - By the sizing rule in the README, 4 passes suit about 50M parameters and 104M wants about 8.
+     LATIN-LII was still improving when it stopped, so expect a gain, but not a guaranteed one.
 2. OCR: settle the harm-limit decision below, rebuild Tier 1, re-tune, and run the test splits once.
 3. OCR for the corpus: build a **quality gate** that estimates a page's error rate without a
    transcription, and **size the harvest**: how much new, recent-enough Latin archive.org holds.

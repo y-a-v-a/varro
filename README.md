@@ -242,6 +242,17 @@ python src/train.py --config latin-xxv --phase latin-xxv-latinitas
 Recipes state **epochs, never steps**, so the same recipe still trains the same model after the
 corpus grows. Each report records the recipe, the corpus fingerprint and the tokenizer fingerprint.
 
+For a large model, add `--precision bfloat16`. It does the arithmetic with 16-bit numbers instead of
+32-bit ones, while the weights, the optimizer state and the checkpoints stay 32-bit. Measured on a
+104M-parameter model (M2, batch 8, context 512; one 2,000-step run each, same seed and text order):
+
+| arithmetic | time per step ↓ | peak memory ↓ | held-out loss at step 2,000 ↓ |
+|---|---:|---:|---:|
+| `float32` (default) | 1.90 s | 7.3 GB | 5.3737 |
+| `bfloat16` | 1.56 s | 4.7 GB | 5.3772 |
+
+The 16-bit run was slightly behind at every check from step 600 on, by 0.003 to 0.007.
+
 `sft.py` fine-tunes a base model on question-and-answer pairs that `dialogue.py` mines from the
 corpus itself: drama, catechisms, letters. It teaches turn-taking, stopping and register. It does
 not teach facts: expect an interlocutor, not an assistant. `fim.py` continues a checkpoint so it
