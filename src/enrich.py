@@ -101,6 +101,18 @@ class Authority:
                 index[key] = entry
         return index
 
+    def canonical(self, author: Optional[str]) -> Optional[str]:
+        """One name per person, so "Caesar" and "Julius Caesar" are one author.
+
+        build.py holds out whole authors, and can only do that if two sources
+        that name a person differently end up under the same name. An author no
+        authority lists keeps the name the source gave.
+        """
+        if not author:
+            return None
+        entry = self.authors.get(author.strip().lower())
+        return (entry or {}).get("canonical") or author.strip()
+
     def period_for(self, floruit: Optional[int]) -> Optional[str]:
         if floruit is None:
             return None
@@ -281,6 +293,7 @@ def main() -> int:
             rec["period"] = period
             rec["date_source"] = origin
             rec["date_confidence"] = confidence
+            rec["author_canonical"] = authority.canonical(rec.get("author"))
 
             form, genre, gorigin = genres.resolve(rec)
             rec["form"] = form

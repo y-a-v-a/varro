@@ -234,3 +234,105 @@ def test_drop_order_is_stable_across_processes():
         assert out.returncode == 0, out.stderr
         seen.add(out.stdout.strip())
     assert len(seen) == 1
+
+
+# --- leaks that names do not show --------------------------------------------
+#
+# On the 2026-08-27 build the split was clean by author name and still had 60%
+# of its validation words in records partly present in training: Pliny held
+# out as an anonymous Wikisource chapter, Pliny trained on as Perseus' Pliny.
+
+import random  # noqa: E402
+
+from build import MAX_VERBATIM, group_key, sampled_runs, verbatim_overlap  # noqa: E402
+
+
+def latin(seed, words=3000):
+    rng = random.Random(seed)
+    return " ".join("".join(rng.choices("abcdeilmnorstu", k=6)) for _ in range(words))
+
+
+def text_rec(rid, text, author=None, **extra):
+    return dict({"id": rid, "text": text, "author": author, "period": "CLASSICAL",
+                 "n_words": len(text.split())}, **extra)
+
+
+def test_one_person_under_two_names_is_one_group():
+    a = text_rec("p/1", "x", "Julius Caesar", author_canonical="Caesar")
+    b = text_rec("t/1", "x", "Caesar", author_canonical="Caesar")
+    assert group_key(a) == group_key(b)
+
+
+def test_anonymous_chapters_of_one_work_are_one_group():
+    assert group_key(text_rec("vicifons/De_gubernatione_Dei/II", "x")) == \
+        group_key(text_rec("vicifons/De_gubernatione_Dei/III", "x"))
+    assert group_key(text_rec("vicifons/Alia", "x")) != \
+        group_key(text_rec("vicifons/De_gubernatione_Dei/II", "x"))
+
+
+def test_a_chapter_copied_from_a_longer_work_is_found_and_never_held_out():
+    pliny = latin("pliny", 40_000)
+    chapter = " ".join(pliny.split()[9_000:12_000])
+    records = [text_rec("perseus/pliny", pliny, "Pliny"),
+               text_rec("vicifons/Naturalis_Historia/XIII", chapter)]
+    records += [text_rec(f"a/{i}", latin(i), f"Auctor {i}") for i in range(60)]
+    overlap = verbatim_overlap(records)
+    copied = group_key(records[1])
+    assert overlap[copied] == 1.0
+    assert 0 < overlap["pliny"] < 0.2
+    assert overlap["auctor 7"] == 0.0
+
+    ineligible = {k for k, share in overlap.items() if share > MAX_VERBATIM}
+    for fraction in (0.1, 0.2, 0.5):
+        chosen = choose_validation(records, fraction, ineligible=ineligible)
+        assert chosen and records[1]["id"] not in chosen
+
+
+def test_sharing_text_within_a_group_is_not_a_leak():
+    """Two editions by one author move together, so they cannot leak."""
+    same = latin("same")
+    overlap = verbatim_overlap([text_rec("p/1", same, "Cicero"),
+                                text_rec("l/1", same, "Cicero")])
+    assert overlap == {"cicero": 0.0}
+
+
+def test_the_sample_finds_a_passage_wherever_it_starts():
+    passage = latin("passage", 600)
+    inside = set(sampled_runs(latin("before", 137) + " " + passage))
+    assert set(sampled_runs(passage)) <= inside
+    assert sampled_runs(passage)
+
+
+def test_a_text_too_short_to_compare_does_not_divide_by_zero():
+    assert verbatim_overlap([text_rec("a/1", "arma uirumque cano")]) == {"~anon~a/1": 0.0}
+
+
+from build import uncertain_names  # noqa: E402
+
+
+def named(*authors):
+    return [text_rec(f"s/{i}", "x", a) for i, a in enumerate(authors)]
+
+
+def test_a_name_inside_another_name_may_be_the_same_person():
+    assert uncertain_names(named("Petrarca", "Francesco Petrarca", "Dante")) == \
+        {"petrarca", "francesco petrarca"}
+    assert uncertain_names(named("Coluccio Salutati", "Salutati, Coluccio")) == \
+        {"coluccio salutati", "salutati, coluccio"}
+
+
+def test_popes_of_one_name_are_different_people():
+    assert uncertain_names(named("Gregorius I", "Gregorius II", "Gregorius IX")) == set()
+
+
+def test_a_pseudonymous_author_is_not_the_author():
+    assert uncertain_names(named("Caesar", "Ps.-Caesar", "Pseudo-Cyprian", "Cyprian")) == set()
+    assert uncertain_names(named("Ps.-Theodorus Priscianus", "Theodorus Priscianus (Ps.)"))
+
+
+def test_one_author_with_many_works_is_not_uncertain():
+    assert uncertain_names(named("Cicero", "Cicero", "cicero ")) == set()
+
+
+def test_anonymous_works_have_no_name_to_be_unsure_of():
+    assert uncertain_names([text_rec("a/Vita", "x"), text_rec("a/Vita_Martini", "x")]) == set()

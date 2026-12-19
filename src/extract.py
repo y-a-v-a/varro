@@ -86,6 +86,8 @@ DROP_SUBTREE = {
 # Cicero, and there are 930 of them. LATIN-XXV learned to generate them, which
 # is how they were found: no metric flagged it, reading the samples did.
 #
+# Copies of the letters that carry no markup are handled by strip_datelines.
+#
 # The sibling <seg rend="salute"> is NOT dropped. "CICERO ATTICO salutem" is
 # genuine, it is the form the model reproduces correctly, and dropping it
 # would remove the one piece of structure that makes a letter a letter.
@@ -1339,6 +1341,52 @@ def strip_templates(text: str) -> str:
     return "".join(out)
 
 
+# The same dateline where no markup names it: the Latin Library and Vicifons
+# print it as ordinary text, usually on one line with the salutation —
+#
+#     [V] Scr. Venusiae ii aut prid. Id. Mai. a. 703 (51). CICERO ATTICO SAL.
+#     IX. Scr. Romae mense Maio a.u.c. 706.  DOLABELLA S. D. CICERONI.
+#
+# so what has to go is the middle of the line. It must open the line, after at
+# most a letter number: "PERTZ, Monum. Germ. hist. Scr. IU, 808" is a citation
+# of the *Scriptores*, not a dateline.
+DATELINE = re.compile(
+    r"^(?P<label>[ \t]*(?:\[[^\]\n]{1,12}\][ \t]*|(?:[IVXLC]+|\d+)[\w.\-]{0,8}[ \t]+)?)"
+    r"Scr\.[ \t]*(?P<rest>[^\n]*)$", re.M)
+# What makes it a date: a year, a month, another letter ("post ep. 5"), or an
+# editor admitting there is none.
+DATELINE_DATE = re.compile(
+    r"\ba\.\s*(?:u\.?\s*c\.?\s*)?\d{3}|\b(?:anno|mense|[Kk]al|[Nn]on|[Ii]d(?:ibus)?|K|tempore)\b|\b(?:m|ep)\.")
+# The salutation is in capitals, with or without a praenomen. Roman numerals
+# are capitals too, so a run made only of those does not count.
+SALUTATION = re.compile(
+    r"(?:\b(?:A|App|C|Cn|D|L|M|P|Q|Ser|Sex|Sp|T|Ti)\.[ \t]*)*"
+    r"\b(?![IVXLCDM]+\b)[A-Z]{4,}\b")
+# A dateline with no salutation after it fills its line. Anything longer has
+# swallowed the letter, and is left alone and counted rather than guessed at.
+DATELINE_MAX = 160
+
+
+def strip_datelines(text: str, stats: Stats) -> str:
+    """Remove "Scr. Romae m. Quint. a. 689 (65)" lines, keeping the salutation."""
+    def replace(match: "re.Match[str]") -> str:
+        rest = match.group("rest")
+        salutation = SALUTATION.search(rest)
+        dateline = rest[:salutation.start()] if salutation else rest
+        if not DATELINE_DATE.search(dateline) or len(dateline) > DATELINE_MAX:
+            stats["kept:unrecognised_dateline"] += 1
+            return match.group(0)
+        stats["dropped:dateline"] += 1
+        return match.group("label") + rest[len(dateline):]
+    return DATELINE.sub(replace, text)
+
+
+# Main-namespace pages that are a contributor's workspace, not a text. This one
+# is a list of papal documents, in Italian. Named one by one: a rule broad
+# enough to find the next would also find real works.
+MW_WORKSPACES = ("Mizardellorsa/",)
+
+
 def strip_wikitext(text: str) -> str:
     text = MW_COMMENT.sub(" ", text)
     text = MW_REF.sub(" ", text)
@@ -1435,7 +1483,12 @@ def extract_vicifons(source_id: str, greek: str, limit: Optional[int]) -> Tuple[
                     stats["skipped:redirect"] += 1
                     continue
 
-                text = strip_inline_greek(tidy(strip_wikitext(raw)), stats, greek)
+                if (title or "").startswith(MW_WORKSPACES):
+                    stats["skipped:workspace"] += 1
+                    continue
+
+                text = strip_datelines(strip_wikitext(raw), stats)
+                text = strip_inline_greek(tidy(text), stats, greek)
                 text = drop_english_paragraphs(text, stats)
                 if len(text.split()) < 50:
                     stats["skipped:too_short"] += 1
@@ -1745,7 +1798,7 @@ def clean_plaintext(raw: str, source_id: str, stats: Stats,
             continue
         kept.append(stripped)
 
-    text = "\n".join(kept)
+    text = strip_datelines("\n".join(kept), stats)
     text, marks = SECTION_MARK.subn(" ", text)
     stats["dropped:section_marks"] += marks
     cut = LL_FOOTER.search(text)

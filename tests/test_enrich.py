@@ -283,3 +283,20 @@ def test_jeromes_own_prefaces_are_left_alone(real_genres):
     """`Praefatio in` alone would have caught 17 late-antique prefaces."""
     assert real_genres.resolve({"work": "Praefatio in Evangelia", "author": None}) \
         != ("PROSE", "SCHOLARSHIP", "pattern")
+
+
+def test_the_real_authority_file_gives_caesar_one_name():
+    """Tesserae says "Caesar", Perseus "Julius Caesar". Held apart, one was
+    validated on while the other was trained on. The continuators of his wars
+    are other people and must not be folded in with him."""
+    authority = Authority(AUTHORITIES_PATH)
+    names = {authority.canonical(a) for a in
+             ("Caesar", "Julius Caesar", "Gaius Iulius Caesar", " caesar ")}
+    assert names == {"Caesar"}
+    assert authority.canonical("Pseudo-Caesar") != "Caesar"
+
+
+def test_an_unlisted_author_keeps_the_name_the_source_gave():
+    authority = Authority(AUTHORITIES_PATH)
+    assert authority.canonical(" Nemo Ignotus ") == "Nemo Ignotus"
+    assert authority.canonical(None) is None

@@ -100,7 +100,8 @@ re-extracts only that one.
 Readers are chosen by the manifest's `format` field, not by source. What they handle:
 
 - **Editorial apparatus** (`<note>`, `<app>`, `<del>`, `<bibl>`) is dropped. `<choice>` resolves
-  to the corrected or regularised reading.
+  to the corrected or regularised reading. Editors' datelines above Cicero's letters (`Scr. Romae…`)
+  go too, whether or not the source marks them.
 - **Embedded Greek** is dropped by default (`--greek drop|tag|keep`). Most of it is grammarians and
   commentators quoting Greek inside Latin sentences, so it takes a token-level pass as well as
   markup.
@@ -159,9 +160,14 @@ python src/build.py --max-share model-corrected=0.15
 
 ### Held-out text and tokenizer
 
-Validation holds out **whole authors**. Splitting by work leaked: 58% of validation words were by
-authors also in training. One known exception is listed under
-[open bugs](CURRENT_STATE.md#open-bugs).
+Validation holds out **whole authors**, under one name per person however each source spells it,
+and whole works where the author is unknown. Names are not enough, because the same text can sit in
+one source under its author and in another as an anonymous chapter. So `build.py` also compares the
+text: anything sharing more than 5% of its 12-word runs with the rest of the corpus stays in
+training. So does any author whose name contains, or is contained in, another's ("Petrarca" and
+"Francesco Petrarca"), until an alias in `authorities.yaml` makes them one person. Every build
+reports what still overlaps. The models so far were scored on splits made before this check; see
+[the correction](CURRENT_STATE.md#the-validation-leak).
 
 The tokenizer is a 4,000-entry byte-level BPE, about 2 tokens per word. At that size none of twelve
 test forms of *amo* is stored whole, so inflections stay visible as pieces; at 64,000 ten of twelve
@@ -178,6 +184,7 @@ One JSON object per document, in JSONL, with metadata travelling alongside the t
   "id": "perseus/phi0119.phi001",
   "text": "Ut uos in uostris uoltis mercimoniis...",
   "author": "Plautus",
+  "author_canonical": "Plautus",
   "work": "Amphitruo",
   "approximate_date": -195,
   "period": "CLASSICAL",

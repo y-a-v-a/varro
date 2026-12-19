@@ -1346,3 +1346,60 @@ def test_the_guard_refuses_to_write_colliding_ids():
 
 def test_an_empty_source_is_not_a_collision():
     assert assert_unique_ids([], "s") is None
+
+
+# --- datelines with no markup ------------------------------------------------
+#
+# DROP_REND takes them out of Perseus. The Latin Library and Vicifons print the
+# same editorial line as plain text, and the corpus kept about 300 of them
+# after Perseus was clean. Every case below is a line from a real file.
+
+from extract import MW_WORKSPACES, strip_datelines  # noqa: E402
+
+
+@pytest.mark.parametrize("line, kept", [
+    ("[V] Scr. Venusiae ii aut prid. Id. Mai. a. 703 (51). CICERO ATTICO SAL.",
+     "[V] CICERO ATTICO SAL."),
+    ("IX. Scr. Romae mense Maio a.u.c. 706.  DOLABELLA S. D. CICERONI.",
+     "IX. DOLABELLA S. D. CICERONI."),
+    ("XXIII. Scr. Eporediae VIII. Kal. Iunias. a.u.c. 711. D. BRUTUS S. D. M. CICERONI.",
+     "XXIII. D. BRUTUS S. D. M. CICERONI."),
+    ("12.5a Scr. in Tusculano prid. K. Iun. a. 709 (45). CICERO ATTICO SAL.",
+     "12.5a CICERO ATTICO SAL."),
+    ("13.13-14 Scr. in Arpinati vi K. Quint a. 709 (45). CICERO ATTICO SAL.",
+     "13.13-14 CICERO ATTICO SAL."),
+    ("16.16b Scr. paulo post ep. 16A. CICERO PLANCO PRAET. DESIG. SAL.",
+     "16.16b CICERO PLANCO PRAET. DESIG. SAL."),
+    ("[II] Scr. Romae iii Id. Apr. a. 711 (43).", "[II]"),
+    ("XXII. Scr. anno incerto. CICERO PAETO.", "XXII. CICERO PAETO."),
+])
+def test_untagged_dateline_goes_and_the_salutation_stays(line, kept):
+    stats = Stats()
+    assert strip_datelines(line, stats).strip() == kept
+    assert stats["dropped:dateline"] == 1
+
+
+@pytest.mark.parametrize("line", [
+    "(Anno 1013.) PERTZ, Monum. Germ. hist. Scr. IU, 808, in Uita Heinrici imp.",
+    "Scr. Rer. Dan., IU, 432.",
+    "Scripsi ad te mense Maio a. 703. CICERO ATTICO SAL.",
+])
+def test_a_citation_or_a_sentence_is_not_a_dateline(line):
+    assert strip_datelines(line, Stats()) == line
+
+
+def test_a_dateline_never_takes_the_letter_with_it():
+    """With no salutation to stop at, a long line is left whole and counted."""
+    line = "I Scr. Romae a. 703 (51). " + "accepi a te signatum libellum " * 10
+    stats = Stats()
+    assert strip_datelines(line, stats) == line
+    assert stats["kept:unrecognised_dateline"] == 1
+
+
+def test_only_the_line_is_touched():
+    text = "ante\n[I] Scr. Romae m. Iun. a. 694 (60). CICERO ATTICO SAL.\npost"
+    assert strip_datelines(text, Stats()) == "ante\n[I] CICERO ATTICO SAL.\npost"
+
+
+def test_the_workspace_list_names_pages_not_patterns():
+    assert all(name.endswith("/") and len(name) > 5 for name in MW_WORKSPACES)
