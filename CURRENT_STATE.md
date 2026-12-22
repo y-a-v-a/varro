@@ -11,8 +11,8 @@ In every table, ↑ means higher is better and ↓ means lower is better.
 ## At a glance
 
 - **Corpus:** rebuilt 2026-12-19. 88.0M words in Track A, 126.2M in Track B.
-- **Models:** LATIN-VII (7.28M parameters) is published, and retrained on the clean split on
-  2026-12-22; the new weights are not uploaded yet. LATIN-LII (52M) is the strongest, and
+- **Models:** LATIN-VII (7.28M parameters) is published, retrained on the clean split on
+  2026-12-22 and uploaded the same day. LATIN-LII (52M) is the strongest, and
   research-only.
 - **OCR repair:** works on real scans, modestly. Only practice splits have been run.
 - **Copying, written into LATIN-VII by hand:** works, but the same rule in code works better.
@@ -89,9 +89,8 @@ The corpus, the 4k vocabulary and the floors are new. The previous build is kept
 
 ## Next steps
 
-1. Publish the retrained LATIN-VII (`bundle.py`, then upload) and correct the public figures: the
-   website, `docs/explainer.html` and the Hugging Face card. LATIN-LII on the clean split, or a
-   larger one, waits for a use that needs it.
+1. Correct the public figures on the website and in `docs/explainer.html`. The Hugging Face card
+   is current. LATIN-LII on the clean split, or a larger one, waits for a use that needs it.
    104M parameters (dim 832, 12 layers, 13 heads) fit on the 16 GB M2. With `--precision bfloat16`,
    4 passes over `corpus-b` take about 105 hours plus evaluation, against 128 in 32-bit. Two limits:
    - The 16-bit test covered 2,000 steps, under 1% of that run (241,500 steps). Its loss was 0.0035
@@ -171,7 +170,7 @@ within one corpus build.
 
 | run | params | trained on | epochs | perplexity ↓ | × floor ↑ | memorised ↓ |
 |---|---:|---|---:|---:|---:|---:|
-| **latin-vii** (retrained 2026-12-22, not uploaded) | 7.28M | classical | 14.2 | 60.9 | 2.66 | 0% |
+| **latin-vii** (published 2026-12-22) | 7.28M | classical | 14.2 | 60.9 | 2.66 | 0% |
 
 Its × floor matches the old model's 2.65, as expected: the classical split barely leaked. In 1,903
 twelve-word windows of its generated text, none is in training; from 5 words up it overlaps training
@@ -182,7 +181,7 @@ no more than real unseen Latin does (0.0% for both).
 
 | run | params | trained on | epochs | perplexity ↓ | × floor ↑ | memorised ↓ |
 |---|---:|---|---:|---:|---:|---:|
-| latin-vii (the weights on Hugging Face) | 7.28M | classical | 14.2 | 70.1 | 2.65 | 0% |
+| latin-vii (published 2026-09-01 to 2026-12-22) | 7.28M | classical | 14.2 | 70.1 | 2.65 | 0% |
 | **latin-lii-latinitas** (LATIN-LII) | 52.07M | corpus-b | 4.0 | 21.3 | 8.73 | 0% |
 | latin-lii-fim (gap-filling, for OCR) | 52.07M | corpus-b | +0.2 | 21.4 | 8.69 | – |
 | latin-lii-romanitas (abandoned) | 52.07M | classical | +2.0 | 30.2 | 6.15 | – |
@@ -360,4 +359,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-09-24 | OCR repair measured on real scans and on archive.org's text |
 | 2026-11-03 | Copy circuit written into LATIN-VII and tested |
 | 2026-12-19 | Validation leak and dedup errors found and fixed; corpus rebuilt |
-| 2026-12-22 | LATIN-VII retrained on the clean split |
+| 2026-12-22 | LATIN-VII retrained on the clean split and uploaded (revision `bf521ac`) |
