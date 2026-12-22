@@ -1,0 +1,63 @@
+{
+  "corpus": {
+    "group_by": "author",
+    "period_filter": null,
+    "records": 9687,
+    "seed": 20260815,
+    "track": "A",
+    "train_words": 83572422,
+    "validation_words": 4382518,
+    "words": 87954940
+  },
+  "corpus_name": "corpus",
+  "corpus_shape": {
+    "chars": 580614301,
+    "chars_per_word": 6.947438964973397,
+    "distinct_characters": 248,
+    "fitted_records": 8917,
+    "fitted_words": 80567331,
+    "records": 9279,
+    "withheld_records": 362,
+    "withheld_words": 3005091,
+    "words": 83572422
+  },
+  "embedding_cost_model": {
+    "d_model": 256,
+    "n_layer": 6
+  },
+  "generated": "2026-12-19T12:08:43+00:00",
+  "schema_version": 1,
+  "vocabularies": [
+    {
+      "classical": {
+        "chars_per_token": 3.107769402850758,
+        "tokens": 10045328,
+        "tokens_per_word": 2.2343278529399857,
+        "words": 4495906
+      },
+      "embedding_cost": {
+        "body": 4718592,
+        "embed": 1024000,
+        "embed_share": 0.1783166904422254,
+        "total": 5742592
+      },
+      "full": {
+        "chars_per_token": 3.423817528441915,
+        "tokens": 169580971,
+        "tokens_per_word": 2.02914989109685,
+        "words": 83572422
+      },
+      "morphology": {
+        "example": "am \u00b7 ab \u00b7 amus",
+        "paradigm_openers": 1,
+        "paradigm_total": 12,
+        "paradigm_whole": 0,
+        "stem_spread": 0.6666666666666666
+      },
+      "roundtrip_failures": 0,
+      "sha256": "0747bfe6b8a9cdcb",
+      "vocab": 4000,
+      "vocab_used": 4000
+    }
+  ]
+}

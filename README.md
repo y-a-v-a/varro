@@ -135,11 +135,13 @@ Prompts are folded the same way at inference, so typing `venit` works.
 
 ### Deduplication
 
-Latin collections copy one another heavily: 27.4% of extracted Track A words are duplicates.
+Latin collections copy one another heavily: 32.7% of extracted Track A words are duplicates.
 `dedupe.py` compares content, not titles, using sketches of 5-word sequences.
 
 - **Same work, several sources:** the better source wins (licence tier first, then curation rank).
-- **One text inside another:** the larger wins, whatever its source.
+- **One text inside another:** the larger wins, whatever its source. It counts as a copy when at
+  least 60% of its 5-word runs occur there. Two editions of one work rarely match more closely than
+  about 75%, because a single different spelling breaks five runs.
 - A record is dropped only if it was **directly compared** with the one that replaces it.
 - Each track is resolved separately, so Track A never depends on a research-only source.
 
@@ -220,11 +222,11 @@ tokens per parameter. Repeating the data helps almost as much as new data for ab
 (epochs), then fades to nothing somewhere past 16 (Muennighoff et al. 2023). On the current corpora
 that supports:
 
-| epochs | classical (10.7M tokens) | Track A (183.3M) | Track B (263.5M) |
+| epochs | classical (10.0M tokens) | Track A (169.6M) | Track B (247.3M) |
 |---|---:|---:|---:|
-| 4 (safe) | 2.1M params | 36.7M | 52.7M |
-| 8 | 4.3M | 73.3M | 105.4M |
-| 16 (aggressive) | 8.5M | 146.6M | 210.8M |
+| 4 (safe) | 2.0M params | 33.9M | 49.5M |
+| 8 | 4.0M | 67.8M | 98.9M |
+| 16 (aggressive) | 8.0M | 135.7M | 197.9M |
 
 Classical Latin will stay small: Perseus already holds nearly all the canonical authors.
 
@@ -239,6 +241,17 @@ python src/train.py --config latin-xxv --phase latin-xxv-latinitas
 
 Recipes state **epochs, never steps**, so the same recipe still trains the same model after the
 corpus grows. Each report records the recipe, the corpus fingerprint and the tokenizer fingerprint.
+
+For a large model, add `--precision bfloat16`. It does the arithmetic with 16-bit numbers instead of
+32-bit ones, while the weights, the optimizer state and the checkpoints stay 32-bit. Measured on a
+104M-parameter model (M2, batch 8, context 512; one 2,000-step run each, same seed and text order):
+
+| arithmetic | time per step ↓ | peak memory ↓ | held-out loss at step 2,000 ↓ |
+|---|---:|---:|---:|
+| `float32` (default) | 1.90 s | 7.3 GB | 5.3737 |
+| `bfloat16` | 1.56 s | 4.7 GB | 5.3772 |
+
+The 16-bit run was slightly behind at every check from step 600 on, by 0.003 to 0.007.
 
 `sft.py` fine-tunes a base model on question-and-answer pairs that `dialogue.py` mines from the
 corpus itself: drama, catechisms, letters. It teaches turn-taking, stopping and register. It does

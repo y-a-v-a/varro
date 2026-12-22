@@ -337,3 +337,113 @@ def test_sketch_record_returns_the_sketch_already_sorted():
 
 def test_an_empty_corpus_does_not_start_a_pool():
     assert list(dedupe.sketch_all([], jobs=4)) == []
+
+
+# --- containment is measured, not inferred ----------------------------------
+#
+# An ode of Horace was dropped as a copy of Erasmus' Adagia. Containment was
+# derived from a sketch of both documents together, and beside a book 1,000
+# times its length one shared phrase looked like the whole ode.
+
+import json
+import random
+import sys
+
+
+def prose(seed, n_words, vocabulary=20_000):
+    """Distinct pseudo-Latin: words are letters only, because fold() drops digits."""
+    rng = random.Random(seed)
+    letters = "abcdefghiklmnopqrstu"
+    return [f"{letters[w % 20]}{letters[w // 20 % 20]}{letters[w // 400 % 20]}"
+            f"{letters[w // 8000]}" for w in (rng.randrange(vocabulary) for _ in range(n_words))]
+
+
+def lowest_phrase(words):
+    """The five words of `words` most certain to be in any sketch of them."""
+    return min((words[i:i + 5] for i in range(len(words) - 4)),
+               key=lambda w: next(iter(sketch(w)[0])))
+
+
+BOOK = prose(2, 400_000)
+# The book's sketch holds its 1,024 lowest hashes out of 400,000, so the phrase
+# has to hash below that line to be noticed at all. Take the first ode with one.
+ODE, PHRASE = next(
+    (ode, lowest_phrase(ode)) for ode in (prose(seed, 300) for seed in range(100, 200))
+    if next(iter(sketch(lowest_phrase(ode))[0])) < 2**64 * 900 // 400_000)
+QUOTING_BOOK = BOOK[:200_000] + PHRASE + BOOK[200_000:]
+COLLECTION = BOOK[:200_000] + ODE + BOOK[200_000:]
+
+
+def test_one_shared_phrase_fooled_the_estimate_and_not_the_measurement():
+    (a, size_a), (b, size_b) = (dedupe.sketch_record(" ".join(t)) for t in (ODE, QUOTING_BOOK))
+    est = jaccard(a, b, set(a), set(b))
+    assert containment(est, size_a, size_b) >= 0.8      # what dropped Horace
+    assert dedupe.could_be_contained(est, size_a, size_b, 0.8)
+    assert dedupe.contained_shares((" ".join(QUOTING_BOOK), [a])) == [1 / len(a)]
+
+
+def test_a_real_excerpt_measures_as_contained():
+    a, _ = dedupe.sketch_record(" ".join(ODE))
+    assert dedupe.contained_shares((" ".join(COLLECTION), [a, ()])) == [1.0, 0.0]
+
+
+def test_a_long_excerpt_is_judged_on_its_own_sample():
+    chapter = BOOK[:50_000]
+    half = chapter[:25_000] + prose(3, 25_000)
+    sketches = [dedupe.sketch_record(" ".join(t))[0] for t in (chapter, half)]
+    whole, part = dedupe.contained_shares((" ".join(BOOK), sketches))
+    assert whole == 1.0
+    assert 0.4 < part < 0.6
+
+
+def test_pairs_far_from_the_threshold_are_not_measured():
+    # 300 shared sketch values of 1,024 would be J=0.29; equal-sized texts 80%
+    # contained in one another sit at J=0.67.
+    assert not dedupe.could_be_contained(0.29, 50_000, 50_000, 0.8)
+    assert dedupe.could_be_contained(0.64, 50_000, 50_000, 0.8)
+    assert not dedupe.could_be_contained(0.0, 300, 400_000, 0.8)
+
+
+def test_measuring_gives_the_same_answer_in_any_number_of_processes_and_windows():
+    records = [{"text": " ".join(t)} for t in (ODE, BOOK[:5_000], BOOK[:20_000])]
+    sketches = [dedupe.sketch_record(r["text"])[0] for r in records]
+    inside = {2: [0, 1], 1: [0]}
+    expected = [(1, 0, 0.0), (2, 0, 0.0), (2, 1, 1.0)]
+    for jobs, window in ((1, 10**9), (1, 1), (2, 10**9), (2, 1)):
+        assert list(dedupe.measure_containment(records, sketches, inside,
+                                               jobs, window)) == expected
+
+
+def run_dedupe(monkeypatch, tmp_path, **texts):
+    rows = [{"id": name, "source": "perseus-canonical-latinLit", "author": None,
+             "work": name, "n_words": len(words), "text": " ".join(words)}
+            for name, words in texts.items()]
+    path = tmp_path / "s.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(dedupe, "INTERIM", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["dedupe.py", "--jobs", "1"])
+    assert dedupe.main() == 0
+    return {r["id"]: r["duplicate_of"] for r in map(json.loads, path.open(encoding="utf-8"))}
+
+
+def test_a_poem_quoted_by_a_book_survives_dedup(monkeypatch, tmp_path):
+    assert run_dedupe(monkeypatch, tmp_path, ode=ODE, adagia=QUOTING_BOOK) == \
+        {"ode": None, "adagia": None}
+
+
+def test_a_chapter_inside_its_book_is_still_dropped(monkeypatch, tmp_path):
+    assert run_dedupe(monkeypatch, tmp_path, chapter=BOOK[:8_000], book=BOOK) == \
+        {"chapter": "book", "book": None}
+
+
+def test_another_edition_of_a_chapter_is_still_a_copy(monkeypatch, tmp_path):
+    """One word in twenty spelled differently leaves about 77% of the runs."""
+    chapter = ["uariant" if i % 20 == 10 else w for i, w in enumerate(BOOK[:8_000])]
+    assert run_dedupe(monkeypatch, tmp_path, chapter=chapter, book=BOOK) == \
+        {"chapter": "book", "book": None}
+
+
+def test_a_text_half_its_own_is_kept(monkeypatch, tmp_path):
+    compilation = BOOK[:4_000] + prose(4, 4_000)
+    assert run_dedupe(monkeypatch, tmp_path, compilation=compilation, book=BOOK) == \
+        {"compilation": None, "book": None}

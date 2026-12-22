@@ -4,50 +4,51 @@
     "period_filter": [
       "CLASSICAL"
     ],
-    "records": 261,
+    "records": 211,
     "seed": 20260815,
     "track": "A",
-    "train_words": 4805330,
-    "validation_words": 250583,
-    "words": 5055913
+    "train_words": 4492783,
+    "validation_words": 235459,
+    "words": 4728242
   },
   "corpus_name": "classical",
   "curve": {
     "3": {
-      "control": 0.07003891050583658,
-      "text": 0.17843866171003717
+      "control": 0.05078125,
+      "text": 0.14233576642335766
     },
     "4": {
-      "control": 0.038910505836575876,
-      "text": 0.022388059701492536
+      "control": 0.00390625,
+      "text": 0.01098901098901099
     },
     "5": {
-      "control": 0.0311284046692607,
+      "control": 0.0,
       "text": 0.0
     },
     "6": {
-      "control": 0.027237354085603113,
+      "control": 0.0,
       "text": 0.0
     },
     "8": {
-      "control": 0.0234375,
+      "control": 0.0,
       "text": 0.0
     },
     "12": {
-      "control": 0.01171875,
+      "control": 0.0,
       "text": 0.0
     }
   },
-  "generated": "2026-09-01T08:47:26+00:00",
+  "generated": "2026-12-22T14:29:49+00:00",
   "memorization": {
     "fraction": 0.0,
     "longest_verbatim_words": 0,
     "memorised": 0,
-    "windows": 3476
+    "windows": 1903
   },
+  "sampled_from": "latin-vii",
   "schema_version": 1,
   "tokenizer": {
-    "sha256": "f64b7246a477af75",
+    "sha256": "0747bfe6b8a9cdcb",
     "vocab": 4000
   },
   "window": 12

@@ -91,7 +91,7 @@ try:
     import mlx.core as mx
     import mlx.nn as nn
     import mlx.optimizers as optim
-    from mlx.utils import tree_flatten, tree_unflatten
+    from mlx.utils import tree_flatten, tree_map, tree_unflatten
 except ImportError:
     sys.exit("MLX required — pip install mlx  (Apple Silicon only)")
 
@@ -427,6 +427,28 @@ def loss_fn(model, x, y):
                                    y.reshape(-1), reduction="mean")
 
 
+def loss_at(precision: str):
+    """loss_fn, with the model's arithmetic done in `precision`.
+
+    bfloat16 is faster and needs less memory, but it keeps only about three
+    significant digits. Weights stored in it stop moving once the learning rate
+    is low, because each step is smaller than the gap to the next number. So
+    only the arithmetic is done in it: the weights being trained, their
+    gradients and the optimizer state all stay in float32, and so does every
+    checkpoint and every evaluation.
+    """
+    if precision == "float32":
+        return loss_fn
+
+    def half_precision_loss(model, x, y):
+        weights = model.parameters()
+        model.update(tree_map(lambda w: w.astype(mx.bfloat16), weights))
+        loss = loss_fn(model, x, y)
+        model.update(weights)
+        return loss
+    return half_precision_loss
+
+
 def evaluate_split(model, tokens: mx.array, batch: int, context: int,
                    iterations: int = 40, seed: int = 7) -> float:
     """Mean loss over fixed, evenly spaced windows — deterministic across runs."""
@@ -464,6 +486,9 @@ def main() -> int:
     ap.add_argument("--weight-decay", type=float, default=0.1)
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--seed", type=int, default=20260815)
+    ap.add_argument("--precision", choices=("float32", "bfloat16"), default="float32",
+                    help="arithmetic used in training; the weights themselves "
+                         "are always float32 (default float32)")
     ap.add_argument("--period-tags", action=argparse.BooleanOptionalAction, default=True,
                     help="prefix each document with its period token (default on)")
     ap.add_argument("--init-from", metavar="RUN", dest="init_from",
@@ -560,7 +585,7 @@ def main() -> int:
         return 0
 
     optimizer = optim.AdamW(learning_rate=args.lr, weight_decay=args.weight_decay)
-    loss_and_grad = nn.value_and_grad(model, loss_fn)
+    loss_and_grad = nn.value_and_grad(model, loss_at(args.precision))
     stream = batches(train_tokens, args.batch, args.context, args.seed)
 
     def lr_at(step: int) -> float:
