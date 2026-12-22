@@ -310,7 +310,7 @@
         </li>
         <li>
           <h4>Held out by author</h4>
-          <p>Splitting by work leaked 58% of validation words through authors present in training. Whole authors are held out instead.</p>
+          <p>Splitting by work leaked 58% of validation words through authors present in training. Whole authors are held out instead, matched by their canonical name, and a held-out text also found in training stays out.</p>
         </li>
         <li>
           <h4>Recipes in epochs</h4>
@@ -425,9 +425,11 @@
           <p class="figure__desc">
             Share of word windows found verbatim anywhere in the training text — for the model's own
             output, and for genuine Latin it never saw. Real Latin repeats itself: scripture, liturgy,
-            formulae. From four words upward, the model repeats its training text <em>less</em> than
-            real Latin does, which is what makes weights trained on a NonCommercial corpus something
-            other than a copy of it.
+            formulae. At three or four words the models use those stock phrases more than real Latin
+            does; from eight words upward <em>none</em> of their output is found in training at all,
+            which is what makes weights trained on a NonCommercial corpus something other than a copy
+            of it. LATIN-LII's control predates the corrected split and counted some Latin that was in
+            training too, so its line sits higher than unseen Latin really does.
           </p>
         </figcaption>
         <div class="controls" role="toolbar" aria-label="Chart controls">

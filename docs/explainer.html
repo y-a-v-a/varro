@@ -201,6 +201,16 @@
       quality. It is their licence.
     </p>
     <div class="subtitle">7,278,912 and 52,066,560 numbers · trained 28 August – 1 September 2026</div>
+    <div class="note">
+      <b>Corrected 22 December 2026.</b> This page describes the two models as they stood on
+      1 September 2026. Some of the Latin held out to test them was later found in their
+      training text as well: mostly second editions of the same works, and one author filed
+      under two names. That made both models look slightly better than they were, and the
+      figures below now say by how much. LATIN-VII has since been retrained on a corrected
+      split, through a new vocabulary, and the weights on Hugging Face are that model: 60.9
+      against a simple method's 161.9, or 2.66× better, almost exactly what the first version
+      managed.
+    </div>
   </header>
 
   <section class="figure-row">
@@ -255,7 +265,8 @@
     <p class="prose">
       The larger model is better at Latin by a wide margin: it scores 27.3 on
       classical text against LATIN-VII's 70.1, on the same held-out passages
-      through the same vocabulary. But it read material that cannot be
+      through the same vocabulary. Both figures are a little flattered by the leak
+      described above, LATIN-LII's more, but not enough to close the gap. But it read material that cannot be
       redistributed, so its weights cannot be either. LATIN-VII is the weaker
       model and the only one you can hand to someone.
     </p>
@@ -470,11 +481,14 @@ blocks.6.attn.value_proj.weight   ( 640, 640)   float32</pre>
       passage <em>fourteen times over</em>, produced 3,476 and also matched on none.
     </p>
     <p class="prose">
-      The control matters more than either figure: genuinely unseen Latin, held out
-      of training entirely, overlaps the training text at 6.0% of twelve-word
-      windows, because scripture and liturgy and formula recur across centuries.
-      From four words upward <b>both models match the training text less often than
-      real Latin does</b>. They absorbed how Latin behaves, not the sentences they
+      The control matters more than either figure: Latin held out of training
+      overlapped the training text at 6.0% of twelve-word windows, because scripture
+      and liturgy and formula recur across centuries. From four words upward <b>both
+      models matched the training text less often than that Latin did</b>. The leak
+      inflated the control, though: some of the held-out Latin was in training after
+      all, and on the corrected classical split the control is 0.0%. What holds
+      without it is the first figure: at twelve words, nothing either model wrote was
+      found in its training text. They absorbed how Latin behaves, not the sentences they
       read — and that is measured rather than assumed, because it is what allows a
       model trained on non-redistributable text to be described honestly.
     </p>
@@ -543,11 +557,11 @@ python src/score.py --name latin-lii-latinitas --period-fit FILE</pre>
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Model</th><th class="n">Its score</th><th class="n">Simple method</th><th class="n">Better by</th></tr>
+          <tr><th>Model</th><th class="n">Its score ↓</th><th class="n">Simple method</th><th class="n">Better by ↑</th><th class="n">On unseen text only</th></tr>
         </thead>
         <tbody>
-          <tr><td class="f">latin-lii</td><td class="n">21.3</td><td class="n">185.9</td><td class="n">8.73×</td></tr>
-          <tr><td class="f">latin-vii</td><td class="n">70.1</td><td class="n">185.7</td><td class="n">2.65×</td></tr>
+          <tr><td class="f">latin-lii</td><td class="n">21.3</td><td class="n">185.9</td><td class="n">8.73×</td><td class="n">23.4 · about 8.2×</td></tr>
+          <tr><td class="f">latin-vii</td><td class="n">70.1</td><td class="n">185.7</td><td class="n">2.65×</td><td class="n">score about 2% higher</td></tr>
         </tbody>
       </table>
     </div>
@@ -572,7 +586,7 @@ python src/score.py --name latin-lii-latinitas --period-fit FILE</pre>
 
   <footer>
     <div>Varro · an openly licensed Latin corpus, and a language model trained only on Latin.</div>
-    <div>Figures read from the files described, 1 September 2026.</div>
+    <div>Figures read from the files described, 1 September 2026; corrected for the validation leak, 22 December 2026.</div>
   </footer>
 
 </div>

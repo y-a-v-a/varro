@@ -120,21 +120,23 @@ models:
         role: single
         headline: true
         curve: true
+        floor: 185.9
       - run: latin-lii-romanitas
         role: romanitas
+        floor: 185.67
     summary: >
       The largest and best model the project has trained: 74 hours, four
       epochs over 263.6M tokens of Track B. It reads NonCommercial sources,
       so the restriction travels to its weights and they are not released.
     notes:
-      - "8.73× its bigram floor — against a corpus that got harder, not easier, as medieval and neo-Latin arrived."
+      - "8.73× its bigram floor as reported. Some of its held-out text was also in its training text; on text it had never seen it scores 23.4, about 8.2× — still the best model the project has trained."
       - "The classical narrowing phase made it worse (27.3 → 30.2): 10.7M tokens cannot occupy 52M parameters. LATIN-LII is single-phase."
       - "From four words upward its output matches training text less often than genuine unseen Latin does."
 
   - id: latin-vii
     name: LATIN-VII
     numeral: "VII — seven, for 7.28 million parameters."
-    date: 2026-09-01
+    date: 2026-12-22
     status: published
     track: A
     runs:
@@ -150,5 +152,6 @@ models:
       NonCommercial terms, released CC BY-SA 4.0. Its value is its licence
       rather than its quality — and that is the point of the project.
     notes:
-      - "Sized at 20.8 tokens per parameter, fourteen passes over the classical corpus, three hours on a laptop."
-      - "0 of 3,476 generated windows memorised; the longest verbatim run is zero words."
+      - "Sized at about 20 tokens per parameter, fourteen passes over the classical corpus, three hours on a laptop."
+      - "Retrained in December 2026 on a corrected split, where no held-out text also sits in training. It scores 2.66× its floor; the first version, published in September, scored 2.65×."
+      - "0 of 1,903 generated twelve-word windows found in its training text; the longest verbatim run is zero words."

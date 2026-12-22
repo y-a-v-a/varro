@@ -57,8 +57,9 @@ under two unrelated names ("Vergilius" and "Maro") would also slip through if th
 which give 21.3 over the whole split, as published. OCR Tiers 2 and 3 already excluded text shared
 with training.
 
-Still quoting the old figures: the website and `docs/explainer.html`. The cards in
-`docs/modelcards/` are corrected, and LATIN-VII's card on Hugging Face was replaced on 2026-12-22.
+Corrected on 2026-12-22: the website (`site/`, once deployed), `docs/explainer.html` (kept as a
+snapshot of 1 September, with a notice and the figures above), the cards in `docs/modelcards/`, and
+LATIN-VII's card on Hugging Face.
 
 ## The rebuild of 2026-12-19
 
@@ -88,8 +89,8 @@ The corpus, the 4k vocabulary and the floors are new. The previous build is kept
 
 ## Next steps
 
-1. Correct the public figures on the website and in `docs/explainer.html`. The Hugging Face card
-   is current. LATIN-LII on the clean split, or a larger one, waits for a use that needs it.
+1. Deploy the corrected website after merging. LATIN-LII on the clean split, or a larger one,
+   waits for a use that needs it.
    104M parameters (dim 832, 12 layers, 13 heads) fit on the 16 GB M2. With `--precision bfloat16`,
    4 passes over `corpus-b` take about 105 hours plus evaluation, against 128 in 32-bit. Two limits:
    - The 16-bit test covered 2,000 steps, under 1% of that run (241,500 steps). Its loss was 0.0035
