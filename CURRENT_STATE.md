@@ -11,12 +11,13 @@ In every table, ↑ means higher is better and ↓ means lower is better.
 ## At a glance
 
 - **Corpus:** rebuilt 2026-12-19. 88.0M words in Track A, 126.2M in Track B.
-- **Models:** LATIN-VII (7.28M parameters) is published. LATIN-LII (52M) is the strongest, and
+- **Models:** LATIN-VII (7.28M parameters) is published, and retrained on the clean split on
+  2026-12-22; the new weights are not uploaded yet. LATIN-LII (52M) is the strongest, and
   research-only.
 - **OCR repair:** works on real scans, modestly. Only practice splits have been run.
 - **Copying, written into LATIN-VII by hand:** works, but the same rule in code works better.
 - **Validation text leaked into training** in every model so far. LATIN-LII's real score is 23.4,
-  not 21.3. The corpus is now clean; the models are not retrained yet. Read the next two sections
+  not 21.3. The corpus is now clean, and LATIN-VII is retrained on it; LATIN-LII is not. Read the next two sections
   first.
 
 ## The validation leak
@@ -65,9 +66,9 @@ corrected.
 The corpus, the 4k vocabulary and the floors are new. The previous build is kept in
 `data/archive/2026-08-27/` (interim, processed and reports; not in git).
 
-- **No existing model can be scored on the new split.** They trained on some of what it holds out,
-  and through another vocabulary. Score them against the archived build. Comparable numbers need
-  retraining: about 3 hours for LATIN-VII, 70 for LATIN-LII.
+- **No model trained before the rebuild can be scored on the new split.** They trained on some of
+  what it holds out, and through another vocabulary. Score them against the archived build.
+  LATIN-VII is retrained (below); LATIN-LII would take about 70 hours.
 - **The corpus is 7% smaller in Track A and 6% in Track B, and what went is repetition.** Dedup used
   to estimate how much of a short text sits inside a long one, and beside a much longer text the
   estimate is noise. It now measures it. That rescued 56 Track A texts (176,456 words) dropped on
@@ -88,7 +89,9 @@ The corpus, the 4k vocabulary and the floors are new. The previous build is kept
 
 ## Next steps
 
-1. Train on the clean split: LATIN-VII again, then a larger LATIN-LII. Correct the public figures.
+1. Publish the retrained LATIN-VII (`bundle.py`, then upload) and correct the public figures: the
+   website, `docs/explainer.html` and the Hugging Face card. LATIN-LII on the clean split, or a
+   larger one, waits for a use that needs it.
    104M parameters (dim 832, 12 layers, 13 heads) fit on the 16 GB M2. With `--precision bfloat16`,
    4 passes over `corpus-b` take about 105 hours plus evaluation, against 128 in 32-bit. Two limits:
    - The 16-bit test covered 2,000 steps, under 1% of that run (241,500 steps). Its loss was 0.0035
@@ -161,15 +164,25 @@ whatever their headline size.
 
 ## Models
 
-`python src/compare.py` is the source; this is a snapshot of 2026-12-18. Perplexity compares only
-within one corpus build, and these are the figures as reported, before
-[the correction](#the-validation-leak).
+`python src/compare.py` is the source; this is a snapshot of 2026-12-22. Perplexity compares only
+within one corpus build.
 
-**On the corpus build of 2026-08-27** (× floor is against that build's floors)
+**On the corpus build of 2026-12-19**, the clean split
 
 | run | params | trained on | epochs | perplexity ↓ | × floor ↑ | memorised ↓ |
 |---|---:|---|---:|---:|---:|---:|
-| **latin-vii** (published) | 7.28M | classical | 14.2 | 70.1 | 2.65 | 0% |
+| **latin-vii** (retrained 2026-12-22, not uploaded) | 7.28M | classical | 14.2 | 60.9 | 2.66 | 0% |
+
+Its × floor matches the old model's 2.65, as expected: the classical split barely leaked. In 1,903
+twelve-word windows of its generated text, none is in training; from 5 words up it overlaps training
+no more than real unseen Latin does (0.0% for both).
+
+**On the corpus build of 2026-08-27** (× floor is against that build's floors), as reported before
+[the correction](#the-validation-leak)
+
+| run | params | trained on | epochs | perplexity ↓ | × floor ↑ | memorised ↓ |
+|---|---:|---|---:|---:|---:|---:|
+| latin-vii (the weights on Hugging Face) | 7.28M | classical | 14.2 | 70.1 | 2.65 | 0% |
 | **latin-lii-latinitas** (LATIN-LII) | 52.07M | corpus-b | 4.0 | 21.3 | 8.73 | 0% |
 | latin-lii-fim (gap-filling, for OCR) | 52.07M | corpus-b | +0.2 | 21.4 | 8.69 | – |
 | latin-lii-romanitas (abandoned) | 52.07M | classical | +2.0 | 30.2 | 6.15 | – |
@@ -268,7 +281,10 @@ python ocr/bench.py run unigram lii fim --split test --tier 2    # NOT YET RUN: 
 LATIN-VII cannot copy a word from earlier in the text. `weightwriting/copy_circuit.py` writes that
 ability into new dimensions of the weights without training. On six locked test authors
 (perplexity ↓): unedited 73.10, temperature alone 71.84, written circuit 69.46, the same idea as a
-rule in code **66.69**. Use the rule where code can run, and only when scoring. Details:
+rule in code **66.69**. Use the rule where code can run, and only when scoring. These figures are
+for the LATIN-VII of 2026-09-01, kept in `checkpoints/archive/2026-09-01-latin-vii/` with its
+tokenizer in `data/archive/2026-08-27/`. `checkpoints/latin-vii.*` is now the retrained model, so
+running `copy_circuit.py` again measures that one instead. Details:
 [`weightwriting/README.md`](weightwriting/README.md).
 
 ## Settled: do not relitigate
@@ -344,3 +360,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-09-24 | OCR repair measured on real scans and on archive.org's text |
 | 2026-11-03 | Copy circuit written into LATIN-VII and tested |
 | 2026-12-19 | Validation leak and dedup errors found and fixed; corpus rebuilt |
+| 2026-12-22 | LATIN-VII retrained on the clean split |
