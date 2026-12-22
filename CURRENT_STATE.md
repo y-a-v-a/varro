@@ -57,9 +57,8 @@ under two unrelated names ("Vergilius" and "Maro") would also slip through if th
 which give 21.3 over the whole split, as published. OCR Tiers 2 and 3 already excluded text shared
 with training.
 
-Still quoting the old figures: the website, `docs/explainer.html`, and the model card on Hugging
-Face, which says no validation author appears in training. The cards in `docs/modelcards/` are
-corrected.
+Still quoting the old figures: the website and `docs/explainer.html`. The cards in
+`docs/modelcards/` are corrected, and LATIN-VII's card on Hugging Face was replaced on 2026-12-22.
 
 ## The rebuild of 2026-12-19
 
