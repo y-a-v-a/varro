@@ -242,6 +242,16 @@ python src/train.py --config latin-xxv --phase latin-xxv-latinitas
 Recipes state **epochs, never steps**, so the same recipe still trains the same model after the
 corpus grows. Each report records the recipe, the corpus fingerprint and the tokenizer fingerprint.
 
+A run leaves its model in `checkpoints/<run>.safetensors`: the weights with the **lowest
+validation loss**, rewritten whenever a check improves on it. Every other tool loads that file
+(`sample.py`, `score.py`, `sft.py`, `fim.py`, `--init-from`, `bundle.py`), and `final` in the run's
+report describes it, while `last` records where the run stopped. `--resume` continues from the last
+step, kept apart in `<run>.last.safetensors` with the optimizer state. Checkpoints written before
+2026-12-26 have only `<run>.safetensors`, which is their last step; they still resume. Because the
+same held-out text picks the weights and then scores them, the figure is very slightly optimistic.
+`sft.py` and `fim.py` keep their last step: one has no validation split, and the other is judged on
+two losses at once.
+
 For a large model, add `--precision bfloat16`. It does the arithmetic with 16-bit numbers instead of
 32-bit ones, while the weights, the optimizer state and the checkpoints stay 32-bit. Measured on a
 104M-parameter model (M2, batch 8, context 512; one 2,000-step run each, same seed and text order):

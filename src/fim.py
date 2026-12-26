@@ -204,7 +204,7 @@ def main() -> int:
     from tokenizers import Tokenizer
     from encoding import resolve_tokenizer
     from train import (GPT, is_report_step, load_checkpoint, load_tokens,
-                       loss_fn, parameter_count, save_checkpoint)
+                       loss_fn, parameter_count, save_best, save_checkpoint)
 
     base_path = REPORTS / f"train-{args.init_from}.json"
     if not base_path.exists():
@@ -275,7 +275,7 @@ def main() -> int:
     history: List[Dict[str, Any]] = []
     start_step = 0
     if args.resume:
-        start_step, history = load_checkpoint(args.name, model, optimizer, fingerprint)
+        start_step, history, _ = load_checkpoint(args.name, model, optimizer, fingerprint)
         print(f"resumed at step {start_step:,}")
     else:
         model.load_weights(str(CHECKPOINTS / f"{args.init_from}.safetensors"))
@@ -319,6 +319,9 @@ def main() -> int:
             save_checkpoint(args.name, model, optimizer, step + 1, history, fingerprint)
 
     save_checkpoint(args.name, model, optimizer, args.steps, history, fingerprint)
+    # A short continuation judged on two losses at once, so it keeps its last
+    # step rather than picking a best; train.py's runs keep the best.
+    save_best(args.name, model)
     report = {
         "schema_version": 1,
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),

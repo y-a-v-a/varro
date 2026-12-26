@@ -55,7 +55,7 @@ except ImportError:
 from encoding import resolve_tokenizer  # noqa: E402
 from normalize import fold_prompt  # noqa: E402
 from train import (GPT, is_report_step, load_checkpoint,  # noqa: E402
-                   save_checkpoint)
+                   save_best, save_checkpoint)
 
 MAX_LEN = 256
 
@@ -207,7 +207,7 @@ def main() -> int:
         # The checkpoint holds the fine-tuned weights and the optimizer's
         # moments. Loading the base over them would silently undo the run and
         # report the result as a resumed one.
-        start_step, history = load_checkpoint(args.name, model, optimizer,
+        start_step, history, _ = load_checkpoint(args.name, model, optimizer,
                                               run.get("tokenizer"))
         print(f"resumed {args.name} at step {start_step:,}")
     else:
@@ -254,6 +254,9 @@ def main() -> int:
 
     save_checkpoint(args.name, model, optimizer, args.steps, history,
                     run.get("tokenizer"))
+    # No validation split here, so there is no best to pick: the last step is
+    # the model.
+    save_best(args.name, model)
     print(f"\nsaved checkpoints/{args.name}.safetensors")
 
     REPORTS.mkdir(parents=True, exist_ok=True)

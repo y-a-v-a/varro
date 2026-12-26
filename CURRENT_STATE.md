@@ -85,7 +85,8 @@ The corpus, the 4k vocabulary and the floors are new. The previous build is kept
 
 ## Open bugs
 
-1. **`train.py` saves the latest checkpoint, not the best.**
+None known. The last one, `train.py` handing on its last step rather than its best, was fixed on
+2026-12-26; see Training in the README.
 
 ## Next steps
 
@@ -360,3 +361,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-11-03 | Copy circuit written into LATIN-VII and tested |
 | 2026-12-19 | Validation leak and dedup errors found and fixed; corpus rebuilt |
 | 2026-12-22 | LATIN-VII retrained on the clean split and uploaded (revision `bf521ac`) |
+| 2026-12-26 | `train.py` keeps the weights with the lowest validation loss |
