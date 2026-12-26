@@ -650,3 +650,17 @@ def test_a_small_step_still_moves_the_weights():
     _, _, model = tiny_step("bfloat16")
     assert mx.any(model.ln_f.weight != before).item()
     assert mx.all(model.ln_f.weight.astype(mx.bfloat16) == before).item()
+
+
+# --- sharing the machine ------------------------------------------------------
+
+def test_flat_out_never_rests():
+    assert train.pause_for_share(1.2, 1.0) == 0.0
+
+
+def test_half_share_rests_as_long_as_it_worked():
+    assert train.pause_for_share(1.2, 0.5) == pytest.approx(1.2)
+
+
+def test_a_quarter_share_rests_three_times_as_long():
+    assert train.pause_for_share(0.4, 0.25) == pytest.approx(1.2)

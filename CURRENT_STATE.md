@@ -305,7 +305,9 @@ running `copy_circuit.py` again measures that one instead. Details:
 
 - Keep batches small: 16 at dim 512, 8 at dim 640. Above that, memory spills to swap and speed
   falls 10× or more. Watch free memory, not the process size: MLX memory does not show in `ps`.
-- Run one GPU job at a time. `_common.py` caps the MLX cache at 1 GB; keep it.
+- Run one GPU job at a time. `_common.py` caps the MLX cache at 1 GB; keep it. `train.py` now does
+  the same by default (`--cache-limit`), and `--gpu-share` and `taskpolicy -b` leave room for other
+  work; see Training in the README.
 - A model without its own vocabulary writes confident nonsense: LATIN-XXV-2 scored 3,740 through
   the wrong one. Loaders now refuse.
 - Never quote one corpus's floor against another's model. It once overstated latin-0 by 23%.
@@ -362,3 +364,4 @@ that found five real bugs. It cites files as they were then.
 | 2026-12-19 | Validation leak and dedup errors found and fixed; corpus rebuilt |
 | 2026-12-22 | LATIN-VII retrained on the clean split and uploaded (revision `bf521ac`) |
 | 2026-12-26 | `train.py` keeps the weights with the lowest validation loss |
+| 2026-12-27 | `train.py` can share the machine: `--cache-limit`, `--gpu-share` |

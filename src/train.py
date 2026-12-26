@@ -505,6 +505,28 @@ def loss_at(precision: str):
     return half_precision_loss
 
 
+# SHARING THE MACHINE
+#   Training competes with everything else on the Mac for two things: memory,
+#   which the GPU shares with the rest of the system, and the GPU itself, for
+#   which macOS gives ordinary programs no priority. Measured on the M2 with a
+#   52M model (dim 640, 10 layers, batch 8), 2026-12-27:
+#
+#     MLX keeps memory it has finished with, for reuse. By default that cache
+#     may grow to the memory limit, and it held 5.5 GB between steps. Capped at
+#     1 GB it held 1.6 GB, for 3% more time per step; at 0, 0.6 GB for 7% more.
+#     A step still peaks at what it needs (4.9 GB here): only batch size and
+#     precision lower that. mx.set_memory_limit could not push it below 4.2 GB
+#     and cost 15%, so it is not offered.
+#
+#     A GPU job running beside training kept 57% of its speed when training
+#     ran flat out, and 79% when training paused half the time (--gpu-share
+#     0.5). Training slows in proportion.
+
+def pause_for_share(busy: float, share: float) -> float:
+    """Seconds to rest after `busy` seconds of work, to use `share` of the time."""
+    return busy * (1 - share) / share if share < 1 else 0.0
+
+
 def evaluate_split(model, tokens: mx.array, batch: int, context: int,
                    iterations: int = 40, seed: int = 7) -> float:
     """Mean loss over fixed, evenly spaced windows — deterministic across runs."""
@@ -545,6 +567,13 @@ def main() -> int:
     ap.add_argument("--precision", choices=("float32", "bfloat16"), default="float32",
                     help="arithmetic used in training; the weights themselves "
                          "are always float32 (default float32)")
+    ap.add_argument("--cache-limit", type=float, default=1.0, metavar="GB",
+                    help="memory MLX may keep for reuse between steps; 0 keeps "
+                         "none (default 1; MLX's own default held 5.5 GB)")
+    ap.add_argument("--gpu-share", type=float, default=1.0, metavar="F",
+                    help="share of the time to use the GPU, 0 < F <= 1: after "
+                         "each step, rest so other work gets the rest "
+                         "(default 1, flat out)")
     ap.add_argument("--period-tags", action=argparse.BooleanOptionalAction, default=True,
                     help="prefix each document with its period token (default on)")
     ap.add_argument("--init-from", metavar="RUN", dest="init_from",
@@ -596,6 +625,12 @@ def main() -> int:
     if args.dim % args.heads:
         sys.exit(f"dim {args.dim} is not divisible by heads {args.heads} — "
                  f"each head needs an equal slice of the width")
+
+    if not 0 < args.gpu_share <= 1:
+        sys.exit(f"--gpu-share {args.gpu_share} must be above 0 and at most 1")
+    if args.cache_limit < 0:
+        sys.exit(f"--cache-limit {args.cache_limit} cannot be negative")
+    mx.set_cache_limit(int(args.cache_limit * 1e9))
 
     mx.random.seed(args.seed)
     model = GPT(args.vocab, args.dim, args.layers, args.heads, args.context)
@@ -664,6 +699,7 @@ def main() -> int:
     since_report = 0
 
     for step in range(start_step, args.steps):
+        began = time.time()
         optimizer.learning_rate = lr_at(step)
         x, y = next(stream)
         loss, grads = loss_and_grad(model, x, y)
@@ -703,6 +739,9 @@ def main() -> int:
         if (step + 1) % args.checkpoint_every == 0:
             save_checkpoint(args.name, model, optimizer, step + 1, history,
                             tok_fingerprint, best)
+
+        # After evaluation and checkpointing too, so their time counts as work.
+        time.sleep(pause_for_share(time.time() - began, args.gpu_share))
 
     save_checkpoint(args.name, model, optimizer, args.steps, history,
                     tok_fingerprint, best)

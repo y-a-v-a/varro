@@ -263,6 +263,27 @@ For a large model, add `--precision bfloat16`. It does the arithmetic with 16-bi
 
 The 16-bit run was slightly behind at every check from step 600 on, by 0.003 to 0.007.
 
+**Sharing the machine.** A long run can leave room for other work:
+
+```bash
+taskpolicy -b python src/train.py --config latin-lii --gpu-share 0.5
+```
+
+Measured on the M2 with a 52M model (dim 640, 10 layers, batch 8):
+
+| setting | what it does | cost in training time ↓ | what other work gets back ↑ |
+|---|---|---:|---|
+| `--cache-limit 1` (default) | caps memory MLX keeps for reuse between steps | +3% | held memory 5.5 → 1.6 GB |
+| `--cache-limit 0` | keeps none | +7% | held memory 5.5 → 0.6 GB |
+| `--gpu-share 0.5` | rests after each step as long as the step took | ×2 | a GPU job beside it ran at 79% of its own speed, against 57% beside a full-speed run |
+| `taskpolicy -b` | lowest processor and disk priority, efficiency cores | +3% | processor and disk |
+
+A step still peaks at what it needs, 4.9 GB here; only a smaller batch or `--precision bfloat16`
+lowers that. To give the machine back entirely, stop the run and continue later with `--resume`;
+it loses at most the steps since the last checkpoint. None of these settings changes what the model
+learns: weights differed by 3×10⁻⁷ between full and half share, and by 4×10⁻⁷ between two identical
+runs.
+
 `sft.py` fine-tunes a base model on question-and-answer pairs that `dialogue.py` mines from the
 corpus itself: drama, catechisms, letters. It teaches turn-taking, stopping and register. It does
 not teach facts: expect an interlocutor, not an assistant. `fim.py` continues a checkpoint so it
