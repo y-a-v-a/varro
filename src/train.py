@@ -141,8 +141,52 @@ class GPT(nn.Module):
         return self.embed.as_linear(self.ln_f(x))
 
 
+# WHICH WEIGHTS A RUN LEAVES BEHIND
+#   checkpoints/<run>.safetensors is the model with the lowest validation loss
+#   seen so far, rewritten whenever a check improves on it. It is the file every
+#   other tool loads: sample, score, sft, fim, --init-from and bundle. Until
+#   2026-12 it was simply the last step, so a run that overfit near its end
+#   (latin-lii-romanitas: 27.3 -> 30.2) handed on its worst weights.
+#
+#   Resuming needs the last step instead, so that lives apart, in
+#   <run>.last.safetensors beside the optimizer state and <run>.state.json.
+#
+#   The kept checkpoint is chosen on the same validation text it is then scored
+#   on, so its figure is the lowest of several noisy measurements and slightly
+#   optimistic. On a smooth curve that is a few hundredths of a percent; it
+#   matters only when the curve is flat and the gaps are noise anyway.
+
+def weights_path(name: str) -> Path:
+    """The weights to use: the lowest validation loss of the run."""
+    return CHECKPOINTS / f"{name}.safetensors"
+
+
+def last_path(name: str) -> Path:
+    """The weights to resume from: the last step saved."""
+    return CHECKPOINTS / f"{name}.last.safetensors"
+
+
+def save_best(name: str, model) -> None:
+    CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+    model.save_weights(str(weights_path(name)))
+
+
+def is_improvement(val_loss: float, best: Optional[Dict[str, Any]]) -> bool:
+    return best is None or val_loss < best["val_loss"]
+
+
+def kept_entry(history: List[Dict], best: Optional[Dict[str, Any]]) -> Dict:
+    """The history entry describing the weights in <run>.safetensors."""
+    if best:
+        for entry in history:
+            if entry["step"] == best["step"]:
+                return entry
+    return history[-1] if history else {}
+
+
 def save_checkpoint(name: str, model, optimizer, step: int, history: List[Dict],
-                    tokenizer: Optional[Dict[str, Any]] = None) -> None:
+                    tokenizer: Optional[Dict[str, Any]] = None,
+                    best: Optional[Dict[str, Any]] = None) -> None:
     """Weights, optimizer state and position — everything needed to resume.
 
     A twelve-hour run that can only be restarted from zero is a twelve-hour run
@@ -158,20 +202,28 @@ def save_checkpoint(name: str, model, optimizer, step: int, history: List[Dict],
     the loss would keep printing, and every token would mean something else.
     """
     CHECKPOINTS.mkdir(parents=True, exist_ok=True)
-    model.save_weights(str(CHECKPOINTS / f"{name}.safetensors"))
+    model.save_weights(str(last_path(name)))
     state = dict(tree_flatten(optimizer.state))
     arrays = {k: v for k, v in state.items() if isinstance(v, mx.array)}
     if arrays:
         mx.save_safetensors(str(CHECKPOINTS / f"{name}.opt.safetensors"), arrays)
     with (CHECKPOINTS / f"{name}.state.json").open("w", encoding="utf-8") as fh:
-        json.dump({"step": step, "history": history, "tokenizer": tokenizer}, fh)
+        json.dump({"step": step, "history": history, "tokenizer": tokenizer,
+                   "best": best}, fh)
 
 
 def load_checkpoint(name: str, model, optimizer,
                     tokenizer: Optional[Dict[str, Any]] = None
-                    ) -> Tuple[int, List[Dict]]:
-    """Restore a run, refusing one that would resume through a different vocabulary."""
-    weights = CHECKPOINTS / f"{name}.safetensors"
+                    ) -> Tuple[int, List[Dict], Optional[Dict[str, Any]]]:
+    """Restore a run, refusing one that would resume through a different vocabulary.
+
+    Returns (step, history, best). A checkpoint written before the best was kept
+    apart has no <run>.last.safetensors: its <run>.safetensors is the last step,
+    and which earlier step was best is no longer on disk, so best is None.
+    """
+    weights = last_path(name)
+    if not weights.exists():
+        weights = weights_path(name)
     state_path = CHECKPOINTS / f"{name}.state.json"
     if not weights.exists() or not state_path.exists():
         sys.exit(f"cannot resume {name}: missing weights or state in "
@@ -202,7 +254,11 @@ def load_checkpoint(name: str, model, optimizer,
         loaded = mx.load(str(opt_path))
         optimizer.state = tree_unflatten(list(loaded.items()))
     mx.eval(model.parameters())
-    return saved["step"], saved.get("history", [])
+    best = saved.get("best")
+    if best is None and saved.get("history"):
+        print(f"  [{name} predates keeping the best checkpoint — the best is "
+              f"tracked from here on]", file=sys.stderr)
+    return saved["step"], saved.get("history", []), best
 
 
 def is_report_step(step: int, steps: int, eval_every: int) -> bool:
@@ -597,10 +653,11 @@ def main() -> int:
 
     CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     history: List[Dict[str, Any]] = []
+    best: Optional[Dict[str, Any]] = None
     start_step = 0
     if args.resume:
-        start_step, history = load_checkpoint(args.name, model, optimizer,
-                                              tok_fingerprint)
+        start_step, history, best = load_checkpoint(args.name, model, optimizer,
+                                                    tok_fingerprint)
         print(f"resumed {args.name} at step {start_step:,}")
     started = time.time()
     running = 0.0
@@ -639,16 +696,27 @@ def main() -> int:
                             if hasattr(optimizer.learning_rate, "item")
                             else optimizer.learning_rate,
                             "elapsed_s": elapsed})
+            if is_improvement(val_loss, best):
+                best = {"step": step + 1, "val_loss": val_loss}
+                save_best(args.name, model)
 
         if (step + 1) % args.checkpoint_every == 0:
             save_checkpoint(args.name, model, optimizer, step + 1, history,
-                            tok_fingerprint)
+                            tok_fingerprint, best)
 
     save_checkpoint(args.name, model, optimizer, args.steps, history,
-                    tok_fingerprint)
-    weights = CHECKPOINTS / f"{args.name}.safetensors"
-    final = history[-1] if history else {}
-    print(f"\nsaved {rel(weights)}")
+                    tok_fingerprint, best)
+    if best is None or not weights_path(args.name).exists():
+        save_best(args.name, model)
+    last = history[-1] if history else {}
+    final = kept_entry(history, best)
+    print(f"\nsaved {rel(weights_path(args.name))}  "
+          f"(step {final.get('step', args.steps):,}, the lowest validation loss)")
+    if last and final and final.get("step") != last.get("step"):
+        print(f"  the last step, {last['step']:,}, scored "
+              f"{last['val_perplexity']:.1f} against "
+              f"{final['val_perplexity']:.1f}; resume from "
+              f"{rel(last_path(args.name))}")
 
     # The floor must come from a baseline trained AND evaluated on the same
     # splits as this run. Quoting a floor computed on a different corpus
@@ -695,7 +763,13 @@ def main() -> int:
         "validation_tokens": int(val_tokens.size),
         "epochs": epochs,
         "history": history,
+        # `final` describes the weights in <run>.safetensors, the ones every
+        # tool loads: the step with the lowest validation loss. `last` is where
+        # the run stopped. Reports written before 2026-12 have no `last`, and
+        # their `final` is the last step, which is also what they saved.
         "final": final,
+        "last": last,
+        "kept": "lowest validation loss",
     }
     path = REPORTS / f"train-{args.name}.json"
     with path.open("w", encoding="utf-8") as fh:

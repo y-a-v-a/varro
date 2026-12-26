@@ -501,17 +501,17 @@ def test_a_resume_through_a_different_vocabulary_is_refused(checkpoints):
 def test_the_matching_vocabulary_resumes(checkpoints):
     fingerprint = {"vocab": 4000, "sha256": "24d1515e65807859"}
     save("latin-xxv", fingerprint)
-    step, history = train.load_checkpoint("latin-xxv", Recorder(), Recorder(),
-                                          fingerprint)
-    assert step == 500 and history == []
+    step, history, best = train.load_checkpoint("latin-xxv", Recorder(), Recorder(),
+                                                fingerprint)
+    assert step == 500 and history == [] and best is None
 
 
 def test_a_checkpoint_written_before_fingerprinting_resumes_but_says_so(
         checkpoints, capsys):
     """Refusing these would strand every checkpoint already on disk."""
     save("latin-xxv", None)
-    step, _ = train.load_checkpoint("latin-xxv", Recorder(), Recorder(),
-                                    {"vocab": 4000, "sha256": "24d1515e65807859"})
+    step, _, _ = train.load_checkpoint("latin-xxv", Recorder(), Recorder(),
+                                       {"vocab": 4000, "sha256": "24d1515e65807859"})
     assert step == 500
     assert "unverified" in capsys.readouterr().err
 
@@ -524,6 +524,80 @@ def test_the_refusal_happens_before_any_weights_are_touched(checkpoints):
         train.load_checkpoint("latin-xxv", model, Recorder(),
                               {"vocab": 4000, "sha256": "deadbeefdeadbeef"})
     assert model.loaded is None
+
+
+
+# --- which weights a run leaves behind ---------------------------------------
+#
+# <run>.safetensors is what every other tool loads, so it must be the best
+# weights, not merely the last: latin-lii-romanitas got worse over its final
+# phase (27.3 -> 30.2) and the last step is what it handed on. Resuming needs
+# the last step, which lives apart in <run>.last.safetensors.
+
+def history_of(*losses, every=100):
+    return [{"step": every * (i + 1), "val_loss": v} for i, v in enumerate(losses)]
+
+
+def test_resume_state_does_not_overwrite_the_kept_weights(checkpoints):
+    train.save_best("run", Recorder())
+    (checkpoints / "run.safetensors").write_text("best", encoding="utf-8")
+    train.save_checkpoint("run", Recorder(), Recorder(), 500, [], None,
+                          {"step": 300, "val_loss": 4.1})
+    assert (checkpoints / "run.safetensors").read_text(encoding="utf-8") == "best"
+    assert (checkpoints / "run.last.safetensors").exists()
+
+
+def test_a_resume_restores_the_best_and_loads_the_last_step(checkpoints):
+    best = {"step": 300, "val_loss": 4.1}
+    train.save_best("run", Recorder())
+    train.save_checkpoint("run", Recorder(), Recorder(), 500, history_of(4.5, 4.3, 4.1),
+                          None, best)
+    model = Recorder()
+    step, history, restored = train.load_checkpoint("run", model, Recorder())
+    assert (step, restored, len(history)) == (500, best, 3)
+    assert model.loaded.endswith("run.last.safetensors")
+
+
+def test_a_checkpoint_from_before_the_split_resumes_from_its_only_weights(
+        checkpoints, capsys):
+    """Then <run>.safetensors was the last step, and the best is not on disk."""
+    checkpoints.mkdir()
+    (checkpoints / "run.safetensors").write_text("last", encoding="utf-8")
+    (checkpoints / "run.state.json").write_text(json.dumps(
+        {"step": 500, "history": history_of(4.5, 4.3), "tokenizer": None}),
+        encoding="utf-8")
+    model = Recorder()
+    step, _, best = train.load_checkpoint("run", model, Recorder())
+    assert step == 500 and best is None
+    assert model.loaded.endswith("run.safetensors")
+    assert "predates keeping the best" in capsys.readouterr().err
+
+
+def test_only_a_lower_validation_loss_counts_as_better():
+    assert train.is_improvement(5.0, None)
+    assert train.is_improvement(4.0, {"step": 100, "val_loss": 4.1})
+    assert not train.is_improvement(4.1, {"step": 100, "val_loss": 4.1})
+    assert not train.is_improvement(4.2, {"step": 100, "val_loss": 4.1})
+
+
+def test_the_report_describes_the_kept_step_not_the_last():
+    history = history_of(4.5, 4.1, 4.3)
+    assert train.kept_entry(history, {"step": 200, "val_loss": 4.1}) == history[1]
+
+
+def test_without_a_best_the_report_falls_back_to_the_last_step():
+    history = history_of(4.5, 4.3)
+    assert train.kept_entry(history, None) == history[-1]
+    assert train.kept_entry([], None) == {}
+
+
+def test_the_kept_weights_are_the_ones_with_the_lowest_validation_loss():
+    """The loop's rule, applied to the overfitting curve of latin-lii-romanitas."""
+    best = None
+    for entry in history_of(3.31, 3.29, 3.33, 3.38, 3.41):
+        if train.is_improvement(entry["val_loss"], best):
+            best = {"step": entry["step"], "val_loss": entry["val_loss"]}
+    assert best == {"step": 200, "val_loss": 3.29}
 
 
 # --- precision --------------------------------------------------------------
